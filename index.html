@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff6b35">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="마디">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>마디 MADI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#efece5;--card:#fff;--ink:#18212b;--mute:#5d6873;--line:#e3dfd6;--blue:#3d5a80;--acc:#ff6b35;--g:#2f9e6a;--y:#c98f00;--r:#d93a3a;--soft:#f6f4ef}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14181d;--card:#1d232b;--ink:#e9edf1;--mute:#9aa6b2;--line:#2c343e;--blue:#8fb0d8;--soft:#232a33}}
+:root[data-theme=dark]{--bg:#14181d;--card:#1d232b;--ink:#e9edf1;--mute:#9aa6b2;--line:#2c343e;--blue:#8fb0d8;--soft:#232a33}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;display:flex;justify-content:center}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{width:100%;max-width:520px;height:100dvh;background:var(--card);display:flex;flex-direction:column;position:relative}
+/* 공통 상단 */
+.top{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;border-bottom:1px solid var(--line)}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;font-size:22px;display:grid;place-items:center;flex:none;letter-spacing:-1px}
+.brand{flex:1;line-height:1.2}.brand b{font-size:18px}.brand small{display:block;font-size:12px;color:var(--mute)}
+.ib{border:0;background:var(--soft);width:42px;height:42px;border-radius:50%;cursor:pointer;display:grid;place-items:center;flex:none}
+.ib svg{width:22px;height:22px}
+.scr{flex:1;overflow-y:auto;padding:18px 18px 28px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{border:0;background:none;padding:10px 0 12px;font-size:16px;color:var(--mute);cursor:pointer;min-height:58px}
+.tabs button b{display:block;font-size:18px;line-height:1.2}
+.tabs button.on{color:var(--acc);font-weight:700}
+/* 화면 머리 */
+.sec{font-size:12px;letter-spacing:.12em;color:var(--acc);font-weight:700;margin:0 0 4px}
+h1{font-size:24px;line-height:1.25;margin:0 0 6px}
+.lead{color:var(--mute);font-size:14px;margin:0 0 18px}
+.c{background:var(--soft);border-radius:16px;padding:16px;margin:0 0 12px}
+.c h3{font-size:16px;margin:0 0 4px}
+.k{font-size:13px;color:var(--mute)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;min-height:52px;background:var(--acc);color:#fff;font-weight:700;cursor:pointer;margin-top:12px;text-align:center;text-decoration:none}
+.btn.alt{background:var(--blue)}.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}.btn.red{background:var(--r)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.ok{color:var(--g)}.no{color:var(--r)}.wa{color:var(--y)}
+/* 폼 */
+.f{display:block;margin:0 0 14px}.f>span{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+.f input,.f select,.f textarea{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-height:48px}
+.seg{display:flex;gap:6px}.seg button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:46px;cursor:pointer}.seg button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+label.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;cursor:pointer}
+label.chk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--acc)}
+/* 측정 카드 */
+.m{background:var(--soft);border-radius:16px;padding:14px 16px;margin:0 0 12px}
+.mh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mh b{font-size:16px}.mh small{color:var(--mute);font-size:13px}
+.unit{display:flex;align-items:center;gap:8px;margin-top:8px}
+.unit input{flex:1;font-size:22px;font-weight:700;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-height:50px;width:100%}
+.unit span{font-size:16px;color:var(--mute);width:24px}
+.pv{font-size:22px;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px;margin:6px 0 0}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+details{margin-top:8px;font-size:13px;color:var(--mute)}
+details summary{cursor:pointer;color:var(--blue);font-weight:500;padding:4px 0;list-style:none}
+details summary::before{content:'ⓘ ';}
+.guide{display:flex;gap:12px;align-items:center;padding:8px 0 0}
+.guide svg{width:72px;height:72px;flex:none;color:var(--blue)}
+.mini{border:1px solid var(--blue);color:var(--blue);background:none;border-radius:10px;padding:0 12px;min-height:50px;cursor:pointer;font-weight:500;white-space:nowrap}
+.redbox{border:2px solid var(--r);background:color-mix(in srgb,var(--r) 8%,var(--card))}
+/* 운동 */
+.stagecard{background:var(--ink);color:var(--card);border-radius:18px;padding:18px;margin:0 0 16px}
+.stagecard .lbl{font-size:12px;letter-spacing:.14em;color:var(--acc);font-weight:700}
+.stagecard .nm{font-size:22px;font-weight:700;margin:2px 0}
+.stagecard .ds{font-size:14px;opacity:.8}
+.bar{display:flex;gap:5px;margin-top:12px}.bar i{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.2)}.bar i.on{background:var(--acc)}
+.ex{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.ex:last-of-type{border:0}
+.exi{width:46px;height:46px;border-radius:14px;background:var(--soft);display:grid;place-items:center;flex:none;font-size:22px}
+.exb{flex:1}.exb b{display:block;font-size:15px}.exb a{font-size:13px;color:var(--blue);font-weight:500}
+.ck{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);cursor:pointer;flex:none;display:grid;place-items:center;font-size:20px;color:transparent}
+.ck.on{background:var(--g);border-color:var(--g);color:#fff}
+.ck:disabled{cursor:not-allowed;opacity:.5}
+.cnt{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-weight:700}
+.memo{border:1px dashed var(--y);border-radius:14px;padding:12px;font-size:14px;margin:0 0 14px}
+/* 리포트 */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.rc{background:var(--soft);border-radius:16px;padding:12px}
+.rc .t{font-size:13px;color:var(--mute)}
+.rc .v{font-size:20px;font-weight:700;margin:2px 0}
+.rc .d{font-size:14px;font-weight:700}
+.rc svg{width:100%;height:44px;display:block;margin-top:6px}
+.chart svg{width:100%;height:160px;display:block}
+.lg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.lg button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:4px 12px;min-height:36px;font-size:13px;cursor:pointer}.lg button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+/* 모달·토스트 */
+.modal{position:absolute;inset:0;background:rgba(10,14,20,.55);display:none;align-items:flex-end;z-index:9}
+.modal.on{display:flex}
+.sheet{background:var(--card);width:100%;border-radius:22px 22px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 8px;font-size:20px}
+.toast{position:absolute;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));background:var(--ink);color:var(--card);border-radius:12px;padding:12px 14px;font-size:14px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:8}
+.toast.on{opacity:1;transform:none}
+.steps{display:flex;gap:6px;margin:8px 0}.steps span{flex:1;text-align:center;font-size:13px;padding:6px;border-radius:10px;background:var(--card);color:var(--mute)}.steps span.on{background:var(--blue);color:#fff}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.nrs{display:grid;grid-template-columns:repeat(11,1fr);gap:3px}
+.nrs button{border:0;border-radius:8px;min-height:42px;font-size:14px;cursor:pointer;color:#fff;padding:0}
+.nrs button.on{outline:3px solid var(--ink);outline-offset:1px}
+.pill{font-size:13px;white-space:nowrap}
+.seg{flex-wrap:wrap}.seg button{min-width:60px}
+/* 시작 화면 */
+.app.bare .top,.app.bare .tabs{display:none}
+.intro{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px 4px}
+.ilogo{width:96px;height:96px;border-radius:28px;background:var(--acc);color:#fff;font-weight:700;font-size:52px;display:grid;place-items:center;letter-spacing:-2px;box-shadow:0 12px 30px color-mix(in srgb,var(--acc) 35%,transparent)}
+.iname{font-size:36px;font-weight:700;margin-top:20px;letter-spacing:-.5px;line-height:1.1}
+.ikr{font-size:14px;color:var(--mute);letter-spacing:.4em;margin-top:4px}
+.itag{font-size:18px;margin:22px 0 4px;font-weight:500}
+.isub{font-size:14px;color:var(--mute);margin:0}
+.isteps{display:flex;gap:8px;margin:30px 0 6px;width:100%}.isteps span{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px 0;font-size:13px;color:var(--mute)}.isteps b{display:block;color:var(--acc);font-size:16px}
+/* 시작 단계 · 통증 */
+.opts{display:grid;gap:8px}.opts button{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;cursor:pointer;line-height:1.4}.opts button b{display:block;font-size:15px}.opts button span{font-size:13px;color:var(--mute)}.opts button.on{border:2px solid var(--ink);padding:9px 11px}
+.pr{display:grid;grid-template-columns:64px 1fr 24px;align-items:center;gap:8px;font-size:14px;margin-top:2px}.pr b{text-align:right;font-variant-numeric:tabular-nums;font-size:17px}.pr input{margin:0}
+.pl{font-size:14px;font-weight:500;margin:14px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;min-height:38px;font-size:14px;cursor:pointer}.chips button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.cat{font-size:12px;letter-spacing:.06em;color:var(--acc);font-weight:700;margin:18px 0 0;padding-bottom:4px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}.cat span+span{color:var(--mute);font-weight:500;letter-spacing:0}
+.tool{color:var(--blue);font-weight:500}
+/* 리포트 */
+.meta{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;font-size:13px;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);padding:10px 0;margin:4px 0 14px}.meta dt{color:var(--mute)}.meta dd{margin:0;font-weight:500}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 6px}.kpi div{background:var(--soft);border-radius:12px;padding:10px}.kpi small{display:block;font-size:11px;color:var(--mute)}.kpi b{display:block;font-size:21px;font-variant-numeric:tabular-nums;margin:2px 0}
+.sh{display:flex;align-items:baseline;gap:8px;margin:22px 0 2px;padding-bottom:6px;border-bottom:1.5px solid var(--ink)}.sh span{font-size:12px;color:var(--acc);font-weight:700;font-variant-numeric:tabular-nums}.sh b{font-size:16px}.sh small{margin-left:auto;font-size:12px;color:var(--mute)}
+.tb{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.tb th{font-size:11px;color:var(--mute);font-weight:500;text-align:right;padding:7px 4px;border-bottom:1px solid var(--line);white-space:nowrap}.tb th:first-child,.tb td:first-child{text-align:left}.tb td{text-align:right;padding:9px 4px;border-bottom:1px solid var(--line)}.tb td small{color:var(--mute);font-size:11px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.tags span{font-size:12px;background:var(--soft);border-radius:6px;padding:3px 8px}.tags .loc{background:none;border:1px solid var(--line)}
+.chart{margin-top:8px}
+/* 소통 */
+.ask{border:0;background:none;color:var(--acc);font:inherit;font-size:13px;font-weight:500;cursor:pointer;padding:0 0 0 8px}
+.compose{background:var(--soft);border-radius:16px;padding:12px;margin:0 0 16px}
+.compose select,.compose textarea,.compose input,.reply textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:8px;resize:vertical}
+.crow{display:flex;gap:8px;align-items:stretch}.crow input{flex:1;margin:0;min-height:48px}.crow .btn{flex:none;width:auto;padding:0 18px}
+.post{border-bottom:1px solid var(--line);padding:12px 0}.post p{margin:6px 0 0;font-size:15px;overflow-wrap:anywhere}
+.pm{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}.pm small{color:var(--mute)}.pm .lnk{margin-left:auto}
+.tg{font-size:11px;background:var(--soft);border-radius:6px;padding:2px 6px}.tg.ex{color:var(--blue)}
+.ans{background:color-mix(in srgb,var(--blue) 9%,var(--card));border-left:3px solid var(--blue);border-radius:10px;padding:8px 10px;margin-top:8px}.ans b{color:var(--blue)}
+.cmt{font-size:14px;padding:6px 0 0 12px;border-left:2px solid var(--line);margin-top:6px;overflow-wrap:anywhere}.cmt small{color:var(--mute);margin-right:6px}
+.reply{display:flex;gap:6px;margin-top:8px;align-items:flex-start}.reply textarea{margin:0;font-size:15px;min-height:44px}.reply .mini{min-height:44px}
+.lnk{border:0;background:none;color:var(--mute);font-size:12px;cursor:pointer;text-decoration:underline;padding:0}
+/* 총 요약 */
+.sum{background:color-mix(in srgb,var(--acc) 7%,var(--card));border:2px solid var(--acc);border-radius:18px;padding:18px 16px;margin-top:10px}
+.sk{font-size:12px;color:var(--mute);margin:0}
+.sbig{font-size:24px;line-height:1.3;font-weight:700;margin:6px 0 12px}.sbig b{color:var(--g);font-size:30px}
+.sfacts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.sfacts span{flex:1 1 90px;background:var(--card);border-radius:12px;padding:8px 10px;font-size:12px;color:var(--mute)}.sfacts b{display:block;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
+.si{padding:12px 0;border-top:1px solid var(--line)}
+.sh2{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:15px;margin-bottom:6px}.sh2 span{font-size:13px;font-weight:700;text-align:right}
+.sb{display:grid;grid-template-columns:30px 1fr 52px;align-items:center;gap:8px;font-size:12px;margin-top:3px}.sb small{color:var(--mute)}.sb em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.tr{height:10px;background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:5px;overflow:hidden}.tr i{display:block;height:100%;border-radius:5px}
+.sfoot{font-size:14px;margin:10px 0 0;font-weight:500}
+/* 각도 재기 */
+.sheet{max-height:92dvh;overflow-y:auto}
+.angb{display:flex;gap:6px;margin-top:8px}.angb .mini{flex:1;min-height:44px;font-size:14px;padding:0 6px}
+.phol{margin:0 0 6px;padding-left:20px;font-size:14px;line-height:1.6}.phol li{margin-bottom:4px}
+.phpick{cursor:pointer}
+.phmsg{font-size:15px;margin:0 0 8px;min-height:22px}.phmsg b{color:var(--acc)}
+.phwrap{display:flex;justify-content:center;background:#000;border-radius:12px;overflow:hidden}
+.phwrap canvas{display:block;touch-action:none;cursor:crosshair}
+.phres{font-size:22px;font-weight:700;text-align:center;margin:10px 0 0}
+.row2{display:flex;gap:8px}.row2 .btn{flex:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="logo">m.</div>
+    <div class="brand"><b>ma·di</b><small>집에서 시작하는 무릎 재활</small></div>
+    <button class="ib" id="user" data-go="profile" aria-label="내 정보"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></button>
+  </header>
+  <main class="scr" id="scr"></main>
+  <nav class="tabs" id="tabs">
+    <button data-go="meas">측정</button><button data-go="ex">운동</button><button data-go="report">리포트</button><button data-go="talk">소통</button>
+  </nav>
+  <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dkey=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const short=k=>{const [,m,d]=k.split('-');return `${+m}/${+d}`};
+
+/* ───────────────────────────────────────────────────────────────
+   운동 영상 주소 — 촬영본이 나오면 여기에만 붙여넣으면 됩니다.
+   예) 'heel-slide':'https://youtu.be/xxxx'
+   비어 있으면 임시로 유튜브 검색 결과가 열립니다.
+   ─────────────────────────────────────────────────────────────── */
+const VIDEOS={
+ // 0단계
+ 'p-ball':'','p-ext':'','p-squat':'','p-stepup':'','p-bridge':'','p-walk':'','p-raise':'','p-balance':'','d-quad':'','d-slr':'','d-slide':'',
+ // 1단계
+ 'ice':'','patella':'','heel-prop':'','heel-slide':'','ball-1':'','quad-set':'','slr':'','hip-abd':'','heel-raise':'',
+ // 2단계
+ 'ball-2':'','seated-ext':'','tke':'','ham-curl':'','mini-squat':'','step-march':'','bridge':'','add':'','band-walk':'','sl-stand':'',
+ // 3단계
+ 'ball-3':'','pad-stand':'','toe-stand':'','old':'','cross-lunge':'','side-lunge':'','step-down':'','chair-squat':'','side-add':'','band-ext':''
+};
+
+/* ── 마디 홈 재활 프로그램 (반월상 연골판 부분 절제술, 11/26 초안) ──
+   [id, 아이콘, 이름, 횟수, 소도구, 주의, 분류, 검색어]
+   한 번 할 때 순서: 이완 → 근력 → 균형 */
+const CATS=['붓기 관리','가동성','이완','근력','균형','미리 연습'];
+const STAGES={
+ 0:{name:'프리햅',ref:'수술 전',freq:'본 운동 주 2~3회 · 미리 연습 매일',desc:'허벅지·엉덩이 근력과 한 발 균형을 키우고, 수술 후 운동을 미리 익혀요.',
+  tests:['pain','flex','flexOther','chair','balance','balanceOther'],catNote:{'미리 연습':'매일 · 약 5분'},
+  ex:[['p-ball','🟠','마사지볼 허벅지 앞·옆·안쪽 → 제자리 걷기','각 1분 → 5분','마사지볼','—','이완','마사지볼 허벅지 이완'],
+      ['p-ext','🪑','앉아서 밴드 무릎 펴기','15회×2 → 12회×3','롱밴드 + 의자','무릎 앞이 아프면 범위 줄이기','근력','앉아서 밴드 무릎 펴기'],
+      ['p-squat','⬇️','의자 스쿼트','15회×2 → 12회×3','의자','통증 없는 깊이까지','근력','의자 스쿼트'],
+      ['p-stepup','🪜','스텝업 (계단 1칸)','10회×2 → 10회×3','계단','난간 잡기','근력','스텝업 운동'],
+      ['p-bridge','🌉','브릿지 (뒤꿈치 누르기) → 한다리 브릿지','10회×2 → 10회×2','없음','—','근력','브릿지 운동'],
+      ['p-walk','👣','미니밴드 옆걸음','10걸음×2','미니 루프밴드','무릎이 안쪽으로 무너지지 않게','근력','미니밴드 옆걸음'],
+      ['p-raise','🦶','발뒤꿈치 들기 / 발끝 들기','각 15회×2','벽·의자','—','근력','카프레이즈 토레이즈'],
+      ['p-balance','🧍','밴드 걸고 외발서기 (양쪽)','30초×3','미니 루프밴드','지지물 옆에서','균형','외발서기 균형 운동'],
+      ['d-quad','🦵','쿼드셋','10초×10회','말아둔 수건','—','미리 연습','쿼드셋 운동'],
+      ['d-slr','⬆️','SLR (무릎 편 채 다리 들기)','10회×2','없음','—','미리 연습','SLR 다리 들기 운동'],
+      ['d-slide','↔️','힐 슬라이드','10회×2','슬라이딩 디스크','—','미리 연습','힐 슬라이드 운동']],
+  note:'수술 전에 양쪽 다리를 측정해 두면 수술 후 회복 기준이 돼요. 무릎이 걸리거나 잠기면 프리햅을 하지 말고 의료진과 상담하세요.'},
+ 1:{name:'가동성 회복',ref:'약 0~2주',freq:'매일',desc:'붓기를 빼고, 무릎을 완전히 펴고, 허벅지 힘을 다시 써서 목발 없이 걸어요.',
+  tests:['pain','flex','ext','slr','sw'],catNote:{'붓기 관리':'하루 3회','가동성':'하루 2회','근력':'하루 1회'},
+  ex:[['ice','🧊','냉찜질 + 다리 올리기 → 발목 펌프','15분 → 20회','냉찜질팩 · 베개','피부에 직접 대지 않기','붓기 관리','무릎 냉찜질 발목 펌프'],
+      ['patella','🫳','무릎뼈 움직이기 (위아래·좌우)','방향별 10회','없음','상처 누르지 않기','가동성','슬개골 가동술'],
+      ['heel-prop','🦶','힐 프롭 (뒤꿈치 받치고 무릎 펴기)','5분','말아둔 수건','—','가동성','힐 프롭 무릎 신전'],
+      ['heel-slide','↔️','힐 슬라이드','15회×2','슬라이딩 디스크','—','가동성','힐 슬라이드 운동'],
+      ['ball-1','🟠','마사지볼 거위발·허벅지 바깥(ITB)','각 1분','마사지볼','상처 부위 피하기','가동성','마사지볼 ITB'],
+      ['quad-set','🦵','쿼드셋','10초×10회×2','말아둔 수건','—','근력','쿼드셋 운동'],
+      ['slr','⬆️','SLR → 모래주머니 1kg','15회×2','발목 모래주머니','무릎이 굽으며 올라가면 쿼드셋부터','근력','SLR 다리 들기 운동'],
+      ['hip-abd','🔁','옆으로 누워 다리 벌리기 + 클램셸','각 15회×2','없음','—','근력','고관절 외전 클램셸'],
+      ['heel-raise','🦶','선 발뒤꿈치 들기','15회×2','벽·의자','지지물 잡기','근력','카프레이즈']],
+  note:'무릎 밑에 수건·베개 받치지 않기 · 많이 걷지 않기 · 계단은 올라갈 때 안 다친 다리, 내려갈 때 수술한 다리 먼저.'},
+ 2:{name:'근력 회복',ref:'약 1~6주',freq:'주 3회 · 1단계 가동성 운동은 매일 유지',desc:'전체 가동 범위, 붓기 없음, 정상 보행, 허벅지 앞·뒤·엉덩이 근력을 만들어요.',
+  tests:['pain','flex','flexOther','girth','gait','balance','balanceOther'],opt:['flexOther'],
+  ex:[['ball-2','🟠','마사지볼 ITB·햄스트링 → 대퇴사두 스트레칭','각 1분 → 30초×2','마사지볼','—','이완','대퇴사두 스트레칭'],
+      ['seated-ext','🪑','앉아서 밴드 무릎 펴기 (90→40° → 끝까지)','15회×2 → 12회×3','롱밴드 + 의자','무릎 앞이 아프면 90→40°까지만','근력','앉아서 밴드 무릎 펴기'],
+      ['tke','〰️','선 밴드 TKE (2초 버티기)','15회×2','롱밴드 + 도어앵커','—','근력','TKE 밴드 운동'],
+      ['ham-curl','🦵','선 햄스트링 컬','15회×2 → 12회×3','발목 모래주머니','—','근력','선 햄스트링 컬'],
+      ['mini-squat','⬇️','미니 스쿼트 0~60° (벽·의자)','12회×3','벽·의자','60°까지만','근력','미니 스쿼트'],
+      ['step-march','🪜','스텝업 + 마치','10회×3','계단','난간 잡기','근력','스텝업 운동'],
+      ['bridge','🌉','브릿지 → 한다리 브릿지','10회×3','없음','—','근력','브릿지 운동'],
+      ['add','🤏','쿠션 조이기 → 옆으로 누워 다리 모으기','10초×10회 → 15회×3','쿠션·베개','—','근력','내전근 운동'],
+      ['band-walk','👣','미니밴드 옆걸음','10걸음×3','미니 루프밴드','—','근력','미니밴드 옆걸음'],
+      ['sl-stand','🧍','외발서기 (무릎 살짝 굽혀) → 밸런스 쿠션 위','30초×3 → 30초×3','밸런스 쿠션','지지물 옆에서','균형','외발서기 균형 운동']],
+  note:'스쿼트는 60°까지만 · 운동 다음 날 붓기가 늘면 그 주는 강도 유지.'},
+ 3:{name:'균형·기능 회복',ref:'약 4~8주',freq:'주 3회',desc:'한 다리 조절을 익히고, 계단 통증 없이 일상으로 돌아가요.',
+  tests:['pain','flex','girth','chair','balance','balanceOther'],
+  ex:[['ball-3','🟠','마사지볼 ITB → 대퇴사두 스트레칭','1분 → 1분×3','마사지볼','—','이완','대퇴사두 스트레칭'],
+      ['old','🏋️','한다리 데드리프트 (맨몸 → 물병)','10회×3 → 8회×3','물병','허리 굽히지 않기','근력','한다리 데드리프트'],
+      ['cross-lunge','🚶','교차 전방 런지','10회×3 → 15회×5','없음','무릎이 안쪽으로 무너지지 않게','근력','교차 런지'],
+      ['side-lunge','↔️','옆 런지','10회×3','없음','—','근력','사이드 런지'],
+      ['step-down','🪜','옆 스텝다운','10회×3','계단','낮은 높이부터','근력','옆 스텝다운'],
+      ['chair-squat','🪑','의자 스쿼트 (깊이 늘리기)','12회×3','의자','—','근력','의자 스쿼트'],
+      ['side-add','🤏','옆으로 누워 다리 모으기','20회×4','없음','—','근력','옆으로 누워 내전'],
+      ['band-ext','💪','밴드(강) 무릎 펴기','15회×3','롱밴드(강) + 의자','—','근력','밴드 무릎 펴기'],
+      ['pad-stand','🧍','밸런스 쿠션 외발서기','30초×4 → 1분×4','밸런스 쿠션','지지물 옆에서','균형','밸런스 쿠션 외발서기'],
+      ['toe-stand','🩰','까치발 외발서기','30초×4 → 1분×4','벽·의자','지지물 옆에서','균형','까치발 외발서기']],
+  note:'졸업 후 달리기·점프는 병원 확인을 받은 뒤 시작해요.'}
+};
+/* 운동 복귀 (약 9~12주, 병원 확인 후) — 졸업 화면에서 안내만 */
+const RTS={cond:'한 다리 스쿼트 60° 바른 자세 10회 → 병원 근력·hop 검사 통과',
+ ex:['줄넘기 2분×3 → 수술 다리 hop 줄넘기 1분×2','스케이팅 10회×3 → 림핑 크로스 3바퀴×3','3단계 운동 후 [빠르게 걷기 7분 → 가벼운 달리기 3분]×2']};
+
+/* 시작 단계 고르기 기준 */
+const STARTS=[[1,'아직 다 안 펴지거나, 무릎 편 채 다리 들기(SLR)가 어려워요',0],[2,'다 펴지고 SLR 10회 가능 · 굽힘 115° 이상',7],[3,'굽힘 125° 이상 · 붓기 없음 · 목발 없이 정상 보행',28]];
+const REFD={1:14,2:42,3:56};
+const SWELL=['없음','약간','보통','심함'];
+
+/* 다음 단계 관문 (프로그램 문서) */
+const lastVal=(k,list=S.meas)=>{for(let i=list.length-1;i>=0;i--)if(list[i][k]!=null)return list[i][k]};
+const UP={
+ 2:m=>{const req=[['완전히 펴짐 (펴기 0°)',m.ext!=null&&m.ext<=0],['무릎 안 굽히고 SLR 10회',(m.slr??0)>=10]],
+  opt=[['굽힘 115° 이상',m.flex>=115],['걸을 때 통증 4점 이하',m.pain<=4],['붓기 약간 이하',m.sw!=null&&m.sw<=1]],n=opt.filter(x=>x[1]).length;
+  return {ok:req.every(x=>x[1])&&n>=2,rows:[...req.map(x=>[...x,'필수']),...opt.map(x=>[...x,'3개 중 2개'])]}},
+ 3:m=>{const other=m.flexOther??lastVal('flexOther'),bo=m.balanceOther;
+  const rows=[[`굽힘 125° 이상${other?` 또는 반대쪽(${other}°)과 같음`:''}`,m.flex>=125||(other!=null&&m.flex>=other)],['붓기 없음 (둘레 차 1cm 이내)',m.girth!=null&&m.girth<=1],
+   ['걸을 때 통증 2점 이하',m.pain<=2],['목발 없이 정상 보행',m.gait===1],['외발서기 반대쪽의 80% 이상',bo>0&&m.balance>=bo*.8]];
+  return {ok:rows.every(x=>x[1]),rows:rows.map(x=>[...x,'모두'])}}
+};
+const GRAD=[['운동 후 통증·붓기 없음','g1'],['일상생활(계단 포함)에서 통증 없음','g2']];
+
+/* 통증: 상황별 점수 + 느낌 + 부위 */
+const PAINS=[['pain','걸을 때'],['painFlex','굽힐 때'],['painExt','펼 때'],['painStair','계단'],['painRest','쉴 때·밤']];
+const PTYPE=['찌릿함','욱신욱신','우리함(묵직)','뻐근·당김','콕 찌름','부딪힌 듯(타격감)','화끈거림'];
+const PLOC=['안쪽','바깥쪽','무릎뼈 앞','오금(뒤)','전체'];
+const pmax=m=>{const v=PAINS.map(([k])=>m[k]).filter(x=>x!=null);return v.length?Math.max(...v):null};
+
+const TESTS={
+ pain:{name:'통증',sub:'0 없음 ~ 10 가장 심함',g:'운동 직후가 아니라 평소 기준이에요. 걸을 때는 집 안을 몇 걸음 걸어 보고, 굽힐 때·펼 때는 누워서 힐 슬라이드·힐 프롭 끝 자세에서, 계단은 한 칸 오르내려 보고 고르세요.',
+  svg:'<svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="3"><circle cx="36" cy="36" r="26"/><circle cx="27" cy="31" r="2" fill="currentColor"/><circle cx="45" cy="31" r="2" fill="currentColor"/><path d="M26 47c6-5 14-5 20 0"/></svg>'},
+ flex:{name:'무릎 굽힘 각도',sub:'수술한 다리',unit:'°',g:'누워서 뒤꿈치를 엉덩이 쪽으로 최대한 미끄러뜨린 자세에서 잽니다. 각도계로 재거나, [기울기로 재기](폰을 허벅지·정강이에 올려 센서로) 또는 [사진으로 재기](옆모습 사진에 엉덩이·무릎·발목 세 점)를 쓸 수 있어요.',
+  svg:'<svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M8 60h56"/><path d="M12 56 36 24 58 56"/><circle cx="36" cy="24" r="4" fill="currentColor"/><path d="M28 34a12 12 0 0 0 16 0" stroke-dasharray="3 3"/></svg>'},
+ flexOther:{name:'반대쪽 굽힘 각도',sub:'수술하지 않은 다리',unit:'°',g:'수술하지 않은 다리를 같은 방법으로 잽니다. 2단계에서는 선택이에요(굽힘 기준을 반대쪽과 비교할 때 사용).',
+  svg:'<svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M8 60h56"/><path d="M12 56 36 24 58 56"/><circle cx="36" cy="24" r="4" fill="currentColor"/></svg>'},
+ ext:{name:'펴기 각도',sub:'다 펴지지 않는 각도',unit:'°',g:'누워서 무릎을 최대한 폈을 때 끝까지 펴지지 않고 남는 각도입니다. 무릎 뒤에 손바닥이 들어가지 않을 만큼 바닥에 붙으면 0°로 입력하세요. [기울기]·[사진]으로도 잴 수 있어요.',
+  svg:'<svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 56h60"/><path d="M10 50h52"/><circle cx="36" cy="50" r="4" fill="currentColor"/><path d="M60 44v12"/></svg>'},
+ slr:{name:'SLR 연속 횟수',sub:'무릎이 펴진 채',unit:'회',g:'누워서 수술한 다리의 무릎을 쭉 편 채 45cm 정도 들어 올렸다 내리기를 몇 번 연속 할 수 있는지 셉니다. 무릎이 굽으며 올라가면 거기서 멈춥니다.',
+  svg:'<svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 58h60"/><path d="M10 52h26"/><path d="M36 52 62 32"/><path d="M58 24l6 6" stroke-dasharray="3 3"/></svg>'},
+ sw:{name:'붓기',sub:'반대쪽 무릎과 비교',unit:'',g:'수술하지 않은 무릎과 비교해 눈으로 본 붓기를 고르세요.',
+  svg:'<svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="3"><ellipse cx="22" cy="36" rx="10" ry="16"/><ellipse cx="50" cy="36" rx="14" ry="18"/></svg>'},
+ girth:{name:'무릎 둘레 차',sub:'수술 쪽 − 반대쪽',unit:'cm',g:'키트의 줄자로 무릎뼈 가운데 둘레를 양쪽 재고, 수술한 쪽에서 반대쪽을 뺀 값을 입력하세요(0.5cm 단위). 1cm 이내면 "붓기 없음"이에요.',
+  svg:'<svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="3"><ellipse cx="36" cy="36" rx="16" ry="22"/><path d="M14 36h44" stroke-dasharray="4 3"/></svg>'},
+ gait:{name:'정상 보행',sub:'목발 없이',unit:'',g:'목발이나 지팡이 없이, 절뚝거리지 않고 집 안을 걸을 수 있으면 "예"를 고르세요.',
+  svg:'<svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="36" cy="10" r="5"/><path d="M36 16v22M36 38l-10 24M36 38l10 24M26 26l10-4 10 6"/></svg>'},
+ chair:{name:'30초 의자 일어서기',sub:'하지 기능',unit:'회',g:'팔짱을 끼고 의자에 앉았다가 완전히 일어서기를 30초 동안 반복한 횟수를 셉니다. 의자는 벽에 붙여 고정하고, 통증이 5점을 넘으면 멈추세요.',
+  svg:'<svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M14 30v32M14 46h22v16M36 46v-4"/><circle cx="48" cy="12" r="5"/><path d="M48 18v20l-6 24M48 38l6 24M40 26h16"/></svg>'},
+ balance:{name:'한 발 서기',sub:'수술한 다리',unit:'초',g:'수술한 다리로 서서 반대 발을 들고, 손은 허리에 둔 채 버틴 시간을 잽니다 (최대 60초). 벽·의자 옆에서 하세요.',
+  svg:'<svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="36" cy="10" r="5"/><path d="M36 16v24M36 40v24M36 40l12 6 -4 10M26 28l10-4 10 4"/><path d="M20 64h32"/></svg>'},
+ balanceOther:{name:'한 발 서기 · 반대쪽',sub:'수술하지 않은 다리',unit:'초',g:'수술하지 않은 다리로 같은 방법으로 잽니다. 수술한 다리가 반대쪽의 80% 이상이면 2단계 기준을 만족해요.',
+  svg:'<svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="36" cy="10" r="5"/><path d="M36 16v24M36 40v24M36 40l-12 6 4 10M26 28l10-4 10 4"/><path d="M20 64h32"/></svg>'}
+};
+const MAXV={flex:160,flexOther:160,ext:40,slr:50,girth:10,chair:40,balance:60,balanceOther:60};
+/* 위험 신호 (프로그램 문서): e=119, t=멈추고 수술한 병원에 연락. 통증 7점 이상 또는 지난 측정보다 3점 이상 증가는 자동으로 t */
+const RED=[['흉통 또는 숨이 참','e'],['종아리가 붓고 심하게 아픔 (혈전 의심)','t'],['열, 상처가 붓고 붉거나 진물이 남 (감염 의심)','t'],['무릎이 빠질 것 같거나, 걸리거나 잠김','t'],['붓기가 빠졌다가 다시 붓거나, 다시 뻑뻑해짐','t']];
+
+/* ── 저장 ── */
+const def={user:null,stage:1,stageLog:[],meas:[],exLog:[],sessions:[],locked:null,pending:null,graduated:false};
+let S;try{S=Object.assign({},def,JSON.parse(localStorage.getItem('madi-v3')||'{}'))}catch(e){S={...def}}
+const save=()=>{try{localStorage.setItem('madi-v3',JSON.stringify(S))}catch(e){}};
+const uid=()=>'u-'+Math.random().toString(36).slice(2,10);
+const dayLabel=()=>{const d=days();return d<0?`수술까지 D-${-d}`:d===0?'수술 당일':`수술 후 ${d}일째`};
+const days=()=>{const t=new Date();return Math.floor((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Date(S.user.surg+'T00:00'))/864e5)};
+
+let cur='',tt,setupDraft={},chartKey='flex',postPain=null;
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2400)};
+const modal=h=>{$('#sheet').innerHTML=h;$('#modal').classList.add('on')};
+const closeModal=()=>$('#modal').classList.remove('on');
+/* Claude 화면은 confirm 팝업을 막아서, 같은 버튼을 5초 안에 한 번 더 누르면 실행 */
+const sure=(b,msg)=>{if(b.dataset.sure)return true;const o=b.textContent;b.dataset.sure='1';b.textContent=msg;setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=o}},5000);return false};
+const nrsColor=i=>i<=5?'var(--g)':i<=6?'var(--y)':'var(--r)';
+
+/* ── 각도 센서 (허벅지 + 정강이 기울기 합) ── */
+const sensor={on:false,buf:[]};
+const onOri=e=>{if(e.beta==null)return;let b=Math.abs(e.beta);if(b>90)b=180-b;sensor.buf.push(b);if(sensor.buf.length>40)sensor.buf.shift();const l=$('#live');if(l)l.textContent=Math.round(b)+'°'};
+async function startSensor(){if(sensor.on)return true;if(!('DeviceOrientationEvent' in window))return false;
+ try{if(typeof DeviceOrientationEvent.requestPermission==='function'&&await DeviceOrientationEvent.requestPermission()!=='granted')return false}catch(e){return false}
+ sensor.buf=[];window.addEventListener('deviceorientation',onOri);sensor.on=true;await new Promise(r=>setTimeout(r,700));
+ if(!sensor.buf.length){stopSensor();return false}return true}
+const stopSensor=()=>{window.removeEventListener('deviceorientation',onOri);sensor.on=false;sensor.buf=[]};
+const steady=()=>new Promise(res=>{sensor.buf=[];setTimeout(()=>{const b=sensor.buf.slice(-15);if(b.length<5)return res(null);const avg=b.reduce((a,c)=>a+c,0)/b.length;res({avg,shaky:Math.max(...b)-Math.min(...b)>6})},1500)});
+let ang={step:0,thigh:null},angTarget='flex';
+/* 각도 재기 대상별 자세 안내 */
+const ANGT={flex:['굽힘','누워서 뒤꿈치를 엉덩이 쪽으로 최대한 당긴 자세(힐 슬라이드 끝)를 유지하세요.'],
+ flexOther:['반대쪽 굽힘','수술하지 않은 다리로 힐 슬라이드 끝 자세를 유지하세요.'],
+ ext:['펴기','누워서 무릎을 최대한 편 자세를 유지하세요. 결과는 끝까지 펴지지 않고 남은 각도예요.']};
+const angRes=v=>angTarget==='ext'?`펴지지 않은 각도 ${v}°`:`무릎 ${ANGT[angTarget][0]} ${v}°`;
+/* 보통 범위를 넘는 값 경고 (굽힘 150° 초과, 펴기 결손 30° 초과) */
+const angWarn=v=>angTarget==='ext'?v>30:v>150;
+const angHint=()=>angTarget==='ext'?'무릎이 끝까지 펴지면 0°예요':'다리를 쭉 펴면 0°, 많이 접을수록 커져요';
+const angSwitch=m=>`<div class="seg" style="margin:6px 0 10px"><button type="button" data-am="tilt" class="${m==='tilt'?'on':''}">📱 기울기</button><button type="button" data-am="photo" class="${m==='photo'?'on':''}">📷 사진</button></div>`;
+function angleSheet(mode='tilt'){stopSensor();phClear();if(mode==='photo')return photoSheet();ang={step:0,thigh:null};const [lb,pose]=ANGT[angTarget];
+ modal(`<h2>${lb} 각도 재기</h2>${angSwitch('tilt')}
+ <p class="k">${pose} 폰을 세로로, 화면이 위를 향하게 다리 앞쪽에 길게 올려놓아요. 허벅지와 정강이의 기울기를 더해 무릎 각도를 계산해요.</p>
+ <div class="steps"><span id="s1" class="on">① 허벅지</span><span id="s2">② 정강이</span></div>
+ <div class="c" style="text-align:center"><div class="pv" id="angV">— °</div><span class="k">실시간 기울기 <b id="live">—</b></span></div>
+ <p id="angS" style="font-size:14px">폰을 <b>허벅지 앞쪽</b>(무릎 쪽 절반)에 올리고 버튼을 누르세요.</p>
+ <button class="btn alt" id="angGo">① 허벅지 측정</button><button class="btn ghost" id="angClose">닫기</button>`)}
+
+/* ── 사진으로 각도 재기: 옆모습 사진에 엉덩이·무릎·발목 세 점 ── */
+const PHL=['엉덩이 옆 튀어나온 뼈','무릎 바깥 가운데','바깥 복숭아뼈'];
+let ph={img:null,url:null,pts:[],drag:-1,s:1,cw:0,ch:0,loupe:null};
+function phClear(){if(ph.url)URL.revokeObjectURL(ph.url);ph={img:null,url:null,pts:[],drag:-1,s:1,cw:0,ch:0,loupe:null}}
+function photoSheet(){const [lb,pose]=ANGT[angTarget];
+ modal(`<h2>${lb} 각도 재기</h2>${angSwitch('photo')}
+ <div id="phStep"><ol class="phol"><li>${pose}</li><li>다른 사람이 <b>바로 옆에서</b>, 폰을 무릎 높이에 맞추고 다리 전체(엉덩이~발목)가 나오게 찍어요.</li><li>키트의 <b>수성펜</b>으로 ${PHL.join(' · ')}에 점을 찍어 두면 더 정확해요.</li></ol>
+ <label class="btn alt phpick">📷 사진 찍기 · 고르기<input type="file" accept="image/*" id="phFile" hidden></label>
+ <p class="k" style="margin:8px 0 0">사진은 이 폰 안에서만 쓰이고 저장·전송되지 않아요.</p></div>
+ <div id="phWork" hidden><p id="phMsg" class="phmsg"></p><div class="phwrap"><canvas id="phC"></canvas></div><div class="phres" id="phV">— °</div>
+ <div class="row2"><button class="btn ghost" id="phReset">점 다시 찍기</button><button class="btn" id="phUse" disabled>입력하기</button></div></div>
+ <button class="btn ghost" id="angClose">닫기</button>`)}
+function phLoad(file){if(!file)return;phClear();const img=new Image();ph.url=URL.createObjectURL(file);
+ img.onload=()=>{ph.img=img;$('#phStep').hidden=true;$('#phWork').hidden=false;const c=$('#phC'),W=$('.phwrap').clientWidth,maxH=Math.round(window.innerHeight*.55);
+  ph.s=Math.min(W/img.naturalWidth,maxH/img.naturalHeight);ph.cw=Math.round(img.naturalWidth*ph.s);ph.ch=Math.round(img.naturalHeight*ph.s);
+  const dpr=window.devicePixelRatio||1;c.width=ph.cw*dpr;c.height=ph.ch*dpr;c.style.width=ph.cw+'px';c.style.height=ph.ch+'px';
+  c.onpointerdown=phDown;c.onpointermove=phMove;c.onpointerup=c.onpointercancel=()=>{ph.drag=-1;ph.loupe=null;phDraw()};phDraw()};
+ img.onerror=()=>toast('사진을 열지 못했어요. 다른 사진으로 해 주세요');img.src=ph.url}
+const phPos=e=>{const r=$('#phC').getBoundingClientRect();return {x:(e.clientX-r.left)/ph.s,y:(e.clientY-r.top)/ph.s}};
+function phDown(e){if(!ph.img)return;e.preventDefault();const p=phPos(e),hit=30/ph.s;
+ let best=-1,bd=1e9;ph.pts.forEach((q,i)=>{const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;best=i}});
+ if(best>=0&&bd<hit)ph.drag=best;else if(ph.pts.length<3){ph.pts.push(p);ph.drag=ph.pts.length-1}else return;
+ $('#phC').setPointerCapture?.(e.pointerId);ph.loupe=p;phDraw()}
+function phMove(e){if(ph.drag<0)return;e.preventDefault();const p=phPos(e);p.x=Math.max(0,Math.min(ph.img.naturalWidth,p.x));p.y=Math.max(0,Math.min(ph.img.naturalHeight,p.y));ph.pts[ph.drag]=p;ph.loupe=p;phDraw()}
+const phAngle=()=>{if(ph.pts.length<3)return null;const [H,K,A]=ph.pts,a={x:H.x-K.x,y:H.y-K.y},b={x:A.x-K.x,y:A.y-K.y},la=Math.hypot(a.x,a.y),lb=Math.hypot(b.x,b.y);
+ if(la<5||lb<5)return null;const inner=Math.acos(Math.max(-1,Math.min(1,(a.x*b.x+a.y*b.y)/(la*lb))))*180/Math.PI;return Math.round(180-inner)};
+function phDraw(){const c=$('#phC');if(!c||!ph.img)return;const x=c.getContext('2d'),dpr=window.devicePixelRatio||1,s=ph.s,P=q=>({x:q.x*s,y:q.y*s});
+ x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,ph.cw,ph.ch);x.drawImage(ph.img,0,0,ph.cw,ph.ch);
+ const pts=ph.pts.map(P);x.lineCap='round';
+ if(pts.length>1){x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=6;x.beginPath();pts.forEach((q,i)=>i?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y));x.stroke();
+  x.strokeStyle='#ff6b35';x.lineWidth=3;x.beginPath();pts.forEach((q,i)=>i?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y));x.stroke()}
+ const v=phAngle();
+ if(v!=null){const [H,K,A]=pts,a1=Math.atan2(H.y-K.y,H.x-K.x),a2=Math.atan2(A.y-K.y,A.x-K.x);let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+  x.strokeStyle='#fff';x.lineWidth=2;x.setLineDash([4,4]);x.beginPath();x.arc(K.x,K.y,28,a1,a1+d,d<0);x.stroke();x.setLineDash([]);
+  const mid=a1+d/2,tx=K.x-Math.cos(mid)*44,ty=K.y-Math.sin(mid)*44;x.font='700 16px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
+  const t='사이 '+(180-v)+'°',w=x.measureText(t).width+12;x.fillStyle='rgba(24,33,43,.85)';x.fillRect(tx-w/2,ty-12,w,24);x.fillStyle='#fff';x.fillText(t,tx,ty)}
+ pts.forEach((q,i)=>{x.fillStyle='#fff';x.beginPath();x.arc(q.x,q.y,9,0,7);x.fill();x.fillStyle='#ff6b35';x.beginPath();x.arc(q.x,q.y,6.5,0,7);x.fill();
+  x.fillStyle='#fff';x.font='700 10px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(i+1,q.x,q.y+.5)});
+ if(ph.loupe){const L=P(ph.loupe),R=52,Z=2.5,cx=L.x<ph.cw/2?ph.cw-R-8:R+8,cy=R+8;x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.clip();
+  x.fillStyle='#000';x.fillRect(cx-R,cy-R,2*R,2*R);x.drawImage(ph.img,(ph.loupe.x)-R/Z/s,(ph.loupe.y)-R/Z/s,2*R/Z/s,2*R/Z/s,cx-R,cy-R,2*R,2*R);
+  x.strokeStyle='#ff6b35';x.lineWidth=1.5;x.beginPath();x.moveTo(cx-10,cy);x.lineTo(cx+10,cy);x.moveTo(cx,cy-10);x.lineTo(cx,cy+10);x.stroke();x.restore();
+  x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke()}
+ const n=ph.pts.length,msg=$('#phMsg');if(msg)msg.innerHTML=n<3?`<b>${n+1} / 3</b> ${PHL[n]}을(를) 누르세요`:'점을 끌어서 정확한 위치로 옮길 수 있어요';
+ const V=$('#phV');if(V)V.innerHTML=v==null?'— °':`<small class="k" style="font-weight:500">사이 ${180-v}° → </small>${angRes(v)}<br><small class="k" style="font-weight:400">${angHint()}</small>${angWarn(v)?'<br><small class="no" style="font-size:14px">보통보다 큰 값이에요. 점 3개가 엉덩이·무릎·발목에 있는지 확인해 주세요.</small>':''}`;const u=$('#phUse');if(u){u.disabled=v==null;u.dataset.v=v??''}}
+
+/* ── 그래프 ── */
+function line(vals,max,h=44,w=150){if(vals.length<2)return '';const p=5,x=i=>p+i*(w-2*p)/(vals.length-1),y=v=>h-p-(Math.max(0,Math.min(v,max))/max)*(h-2*p);
+ return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline fill="none" stroke="var(--blue)" stroke-width="2.5" vector-effect="non-scaling-stroke" points="${vals.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>${vals.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="var(--blue)"/>`).join('')}</svg>`}
+function bigChart(key){const pts=S.meas.filter(m=>m[key]!=null);if(pts.length<2)return '<p class="k">이 항목은 측정 2회부터 그래프가 보여요.</p>';
+ const w=320,h=160,pl=34,pr=10,pt=12,pb=26,vals=pts.map(m=>m[key]),mx=key==='pain'?10:Math.max(Math.ceil(Math.max(...vals)*1.15/10)*10,10),
+ x=i=>pl+i*(w-pl-pr)/(pts.length-1),y=v=>pt+(1-v/mx)*(h-pt-pb),ticks=[0,mx/2,mx];
+ return `<svg viewBox="0 0 ${w} ${h}">${ticks.map(t=>`<line x1="${pl}" x2="${w-pr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(t)+4}" font-size="10" text-anchor="end" fill="var(--mute)">${Math.round(t)}</text>`).join('')}
+ <polyline fill="none" stroke="var(--acc)" stroke-width="3" points="${vals.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>
+ ${vals.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="var(--acc)"/>`).join('')}
+ ${pts.map((m,i)=>(pts.length<=7||i===0||i===pts.length-1)?`<text x="${x(i)}" y="${h-8}" font-size="10" text-anchor="middle" fill="var(--mute)">${short(m.d)}</text>`:'').join('')}</svg>`}
+
+/* ── 화면 ── */
+const AGES=['10대','20대','30대','40대','50대','60대','70대 이상'];
+const stageSince=()=>{const l=[...S.stageLog].reverse().find(x=>x.stage===S.stage);return l?Math.round((new Date(dkey())-new Date(l.d))/864e5):0};
+const weekOk=()=>{const l=S.meas[S.meas.length-1];return l&&Math.round((new Date(dkey())-new Date(l.d))/864e5)<7};
+const stageCard=()=>{const st=STAGES[S.stage];return `<div class="stagecard"><div class="lbl">STAGE 0${S.stage} · ${st.ref}</div><div class="nm">${st.name}</div><div class="ds">${st.desc}</div><div class="bar">${[0,1,2,3].map(i=>`<i class="${i<=S.stage?'on':''}"></i>`).join('')}</div></div>${S.stage===0?surgeryPrompt():''}`};
+const surgeryPrompt=()=>days()>=0?`<div class="c" style="border:2px solid var(--acc)"><h3>수술을 받으셨나요?</h3><span class="k">실제 수술 날짜를 입력하면 1단계 「가동성 회복」이 열려요.</span><button class="btn" data-go="confirm">수술 날짜 입력</button></div>`:'';
+const pendingCard=()=>S.pending?`<div class="c" style="border:2px solid var(--g)"><h3 class="ok">🎯 ${S.pending.to==='grad'?'졸업 기준을 통과했어요':`${S.pending.to}단계로 넘어갈 수 있어요`}</h3><span class="k">${short(S.pending.d)} 측정에서 기준을 모두 통과했어요. ${S.pending.to==='grad'?'졸업하면 운동 복귀 안내가 열려요.':'준비됐다면 다음 단계를 시작하세요. 아직 불안하면 지금 단계를 더 해도 괜찮아요.'}</span><button class="btn" id="advance">${S.pending.to==='grad'?'프로그램 졸업하기':`${S.pending.to}단계 「${STAGES[S.pending.to].name}」 시작하기`}</button></div>`:'';
+const chips=(id,list,sel=[])=>`<div class="chips" id="${id}">${list.map(x=>`<button type="button" data-v="${x}" class="${sel.includes(x)?'on':''}">${x}</button>`).join('')}</div>`;
+
+const V={
+intro:()=>`<div class="intro"><div class="ilogo">m.</div><div class="iname">ma·di</div><div class="ikr">마 디</div>
+ <p class="itag">집에서 시작하는 무릎 재활</p><p class="isub">반월상 연골판 부분 절제술 홈 재활 키트</p>
+ <div class="isteps"><span><b>01</b>측정</span><span><b>02</b>운동</span><span><b>03</b>리포트</span></div>
+ <button class="btn" data-go="${S.user?'meas':'setup'}">${S.user?'이어서 하기':'시작하기'}</button>
+ ${S.user?`<p class="k" style="margin-top:10px">${dayLabel()} · ${S.stage}단계 ${STAGES[S.stage].name}</p>`:'<p class="k" style="margin-top:10px">의료적 진단·치료를 대신하지 않아요</p>'}</div>`,
+setup:()=>{const u=S.user||{},d=setupDraft,rv=d.restrict??(u.restrict==null?'':(u.restrict?'1':'0')),st=d.status??u.status,start=d.start??1;
+ return `<p class="sec">00 — START</p><h1>시작 설정</h1><p class="lead">처음 한 번만 입력해요. 마디는 <b>반월상 연골판 부분 절제술</b> 전후 환자를 위한 앱이에요. 수술 중 봉합술로 바뀌었다면 의료진의 재활 지시를 따르세요.</p>
+ <label class="f"><span>연령대</span><select id="age"><option value="">선택하세요</option>${AGES.map(a=>`<option ${a===(d.age??u.age)?'selected':''}>${a}</option>`).join('')}</select></label>
+ <div class="f"><span>수술한 무릎</span><div class="seg" id="knee">${['왼쪽','오른쪽'].map(k=>`<button type="button" data-v="${k}" class="${k===(d.knee??u.knee)?'on':''}">${k}</button>`).join('')}</div></div>
+ <div class="f"><span>지금 상태</span><div class="seg" id="status">${[['수술 예정','pre'],['수술 받음','post']].map(([t,v])=>`<button type="button" data-v="${v}" class="${v===st?'on':''}">${t}</button>`).join('')}</div></div>
+ ${S.user?'':`<div class="f" id="startWrap" style="display:${st==='post'?'block':'none'}"><span>시작 단계 <small class="k">지금 무릎 상태에 맞는 단계</small></span>
+ <div class="opts" id="start">${STARTS.map(([s,c])=>`<button type="button" data-v="${s}" class="${s===start?'on':''}"><b>${s}단계 · ${STAGES[s].name}</b><span>${c}</span></button>`).join('')}</div>
+ <p class="k" style="margin:6px 0 0">잘 모르면 1단계. 의료진이 정한 단계가 있으면 그 단계로.</p></div>`}
+ <label class="f"><span>수술 날짜 <small class="k">(예정이면 예정일)</small></span><input type="date" id="surg" value="${esc(d.surg??u.surg??'')}"></label>
+ <div class="f"><span>의료진 운동 제한</span><div class="seg" id="restrict">${[['없음','0'],['있음','1']].map(([t,v])=>`<button type="button" data-v="${v}" class="${v===rv?'on':''}">${t}</button>`).join('')}</div></div>
+ <label class="f" id="memoWrap" style="display:${rv==='1'?'block':'none'}"><span>제한 내용 메모</span><textarea id="memo" rows="2" placeholder="예: 2주간 목발 사용, 4주간 쪼그려 앉기 금지">${esc(d.memo??u.memo??'')}</textarea></label>
+ <div class="c"><label class="chk" style="padding:0"><input type="checkbox" id="agree" ${u.agree?'checked':''}><span><b>이 앱은 의료적 진단·치료를 대신하지 않습니다.</b><br><span class="k">의료진의 지시가 앱 안내보다 우선합니다. 다음 단계는 측정 기준을 통과하면 열립니다.</span></span></label></div>
+ <p class="k no" id="setupMsg"></p>
+ <button class="btn" id="setupGo">${S.user?'저장하기':'시작하기'}</button>`},
+meas:()=>{const st=STAGES[S.stage],last=S.meas[S.meas.length-1],opt=st.opt||[];
+ const guide=k=>`<details><summary>측정 방법</summary><div class="guide">${TESTS[k].svg}<span>${TESTS[k].g}</span></div></details>`;
+ const seg=(k,opts)=>`<div class="m"><div class="mh"><b>${TESTS[k].name}</b><small>${TESTS[k].sub}</small></div><div class="seg" id="${k}" style="margin-top:8px">${opts.map(([t,v])=>`<button type="button" data-v="${v}">${t}</button>`).join('')}</div>${guide(k)}</div>`;
+ return `<p class="sec">01 — MEASUREMENT</p><h1>이번 주 무릎 상태는?</h1>${S.stage===0?surgeryPrompt():''}
+ <p class="lead">주 1회, 그리고 다음 단계로 넘어가기 전에 측정해요. <b>${S.stage}단계</b> · ${dayLabel()} (${esc(S.user.knee)} 무릎)</p>
+ ${st.tests.map(k=>{const t=TESTS[k];
+  if(k==='pain')return `<div class="m"><div class="mh"><b>${t.name}</b><small>${t.sub}</small></div>
+   ${PAINS.map(([p,n])=>{const v=last?.[p]??0;return `<div class="pr"><span>${n}</span><input type="range" id="${p}" min="0" max="10" step="1" value="${v}" aria-label="${n} 통증"><b id="${p}V" style="color:${nrsColor(v)}">${v}</b></div>`}).join('')}
+   <p class="pl">어떤 느낌인가요? <small class="k">여러 개 선택 · 없으면 비워 두기</small></p>${chips('ptype',PTYPE)}
+   <p class="pl">어디가 아픈가요?</p>${chips('ploc',PLOC)}${guide(k)}</div>`;
+  if(k==='sw')return seg(k,SWELL.map((n,i)=>[n,i]));
+  if(k==='gait')return seg(k,[['예',1],['아니오',0]]);
+  return `<div class="m"><div class="mh"><b>${t.name}${opt.includes(k)?' <small class="k">(선택)</small>':''}</b><small>${t.sub}</small></div><div class="unit"><input type="number" inputmode="decimal" id="${k}" min="0" max="${MAXV[k]}" step="${k==='girth'?'0.5':'1'}" placeholder="${last?.[k]??''}"><span>${t.unit}</span></div>${['flex','flexOther','ext'].includes(k)?`<div class="angb"><button class="mini" data-ang="${k}" data-am="tilt">📱 기울기로 재기</button><button class="mini" data-ang="${k}" data-am="photo">📷 사진으로 재기</button></div>`:''}${guide(k)}</div>`}).join('')}
+ ${S.stage===3?`<div class="m"><div class="mh"><b>졸업 확인</b><small>해당하면 체크</small></div>${GRAD.map(([t,id])=>`<label class="chk"><input type="checkbox" id="${id}"><span>${t}</span></label>`).join('')}</div>`:''}
+ <div class="m redbox"><div class="mh"><b class="no">위험 신호</b><small>지금 있는 것 모두</small></div>
+ ${RED.map(([t,l])=>`<label class="chk"><input type="checkbox" class="rf" data-l="${l}"><span>${t}</span></label>`).join('')}
+ <p class="k" style="margin:4px 0 0">통증이 7점 이상이거나 지난 측정보다 3점 이상 늘면 자동으로 위험 신호로 기록돼요.</p></div>
+ <p class="k no" id="measMsg"></p>
+ <button class="btn" id="measGo">측정 완료 및 단계 확인 →</button>`},
+ex:()=>{const st=STAGES[S.stage],today=dkey(),done=new Set(S.exLog.filter(l=>l.d===today&&l.stage===S.stage).map(l=>l.id)),
+ n=st.ex.filter(e=>done.has(e[0])).length,need=!weekOk(),dis=S.locked||need,over=S.stage>=1&&!S.graduated&&!S.pending&&stageSince()>REFD[S.stage];
+ const exRow=e=>{const [id,ic,nm,dose,tool,warn,,q]=e,v=VIDEOS[id];return `<div class="ex"><div class="exi">${ic}</div><div class="exb"><b>${nm}</b><span class="k">${dose} · <span class="tool">${tool}</span>${warn!=='—'?`<br>⚠ ${warn}`:''}</span><br><a href="${v||'https://www.youtube.com/results?search_query='+encodeURIComponent(q)}" target="_blank" rel="noopener">▶ 영상 보기${v?'':' <small>(촬영 전 임시 검색)</small>'}</a> <button class="ask" data-ask="${id}">💬 질문</button></div><button class="ck ${done.has(id)?'on':''}" data-ck="${id}" aria-label="${nm} 완료" ${dis?'disabled':''}>✓</button></div>`};
+ return `<p class="sec">02 — REHABILITATION</p><h1>오늘의 재활운동</h1>${stageCard()}
+ ${S.locked?`<div class="c redbox"><h3 class="no">${S.locked==='e'?'지금 119에 전화하세요':'운동을 멈추고 수술한 병원에 연락하세요'}</h3><span>다음 측정에서 위험 신호가 없으면 잠금이 풀려요.</span>${S.locked==='e'?'<a class="btn red" href="tel:119">119 전화</a>':''}<button class="btn ghost" data-go="meas">다시 측정하기</button></div>`:''}
+ ${need&&!S.locked?`<div class="c"><h3>이번 주 측정을 먼저 해 주세요</h3><span class="k">측정은 주 1회예요. 측정하면 7일 동안 운동이 열려요.</span><button class="btn" data-go="meas">측정하러 가기</button></div>`:''}
+ ${over?`<div class="c" style="border:2px solid var(--y)"><h3 class="wa">참고 기간(${st.ref})이 지났어요</h3><span class="k">이 단계를 시작한 지 ${stageSince()}일이에요. 다음 단계 기준을 계속 못 맞추면 수술한 병원과 상담하세요.</span></div>`:''}
+ ${pendingCard()}
+ ${S.graduated?`<div class="c" style="border:2px solid var(--g)"><h3 class="ok">🎓 프로그램 졸업 · 운동 복귀는 병원 확인 후</h3><span class="k">조건: ${RTS.cond}</span>${RTS.ex.map((x,i)=>`<div class="row"><span>${i+1}. ${x}</span></div>`).join('')}</div>`:''}
+ ${S.user.restrict?`<div class="memo"><b class="wa">의료진 운동 제한</b><br>${esc(S.user.memo||'메모 없음')}<br><span class="k">제한 내용과 겹치는 운동은 하지 마세요. 의료진 지시가 우선입니다.</span></div>`:''}
+ <div class="c"><h3>통증 규칙</h3><span class="k"><b class="ok">0~5점은 괜찮아요.</b> 운동 중이나 다음 날 아침 <b class="no">5점을 넘거나 붓기가 늘면</b> 다음 번 강도를 낮춰요. 마지막 세트에서 <b>2회 이상 더 되면</b> 한 단계 강하게(+2 규칙).</span></div>
+ <h3 style="font-size:16px;margin:18px 0 0">오늘의 운동 <small class="k">${st.freq} · 이완 → 근력 → 균형 순서</small></h3>
+ ${CATS.filter(c=>st.ex.some(e=>e[6]===c)).map(c=>`<div class="cat"><span>${c}</span><span>${st.catNote?.[c]||''}</span></div>${st.ex.filter(e=>e[6]===c).map(exRow).join('')}`).join('')}
+ <div class="cnt"><span>운동 수행 체크</span><span><span class="${n===st.ex.length?'ok':''}">${n}</span> / ${st.ex.length}</span></div>
+ <button class="btn" id="exGo" ${n===st.ex.length&&!dis?'':'disabled'}>운동 완료 및 기록</button>
+ ${st.note?`<p class="k" style="margin-top:12px">${st.note}</p>`:''}`},
+report:()=>reportView(),
+talk:()=>talkView(),
+confirm:()=>`<p class="sec">00 → 01</p><h1>수술 날짜 입력</h1><p class="lead">수술 기록지나 퇴원 안내문의 날짜를 입력하세요. 수술 중 봉합술로 바뀌었다면 이 프로그램 대신 의료진의 재활 지시를 따르세요.</p>
+ <label class="f"><span>실제 수술 날짜</span><input type="date" id="cSurg" max="${dkey()}" value="${esc(S.user.surg<=dkey()?S.user.surg:dkey())}"></label>
+ <div id="cMsg"></div><button class="btn" id="confirmGo">1단계 시작</button>`,
+profile:()=>{const u=S.user;return `<p class="sec">MY</p><h1>내 정보</h1>
+ <div class="c"><div class="row"><span class="k">사용자 ID</span><span>${esc(u.id)}</span></div><div class="row"><span class="k">연령대</span><span>${esc(u.age)}</span></div><div class="row"><span class="k">수술</span><span>${esc(u.knee)} 무릎 · 부분 절제술${u.status==='pre'?' (예정)':''}</span></div><div class="row"><span class="k">수술 날짜</span><span>${esc(u.surg)} · ${dayLabel()}</span></div><div class="row"><span class="k">현재 단계</span><span>${S.stage}단계 · ${STAGES[S.stage].name}${S.graduated?' · 졸업':''}</span></div><div class="row"><span class="k">의료진 운동 제한</span><span>${u.restrict?'있음':'없음'}</span></div></div>
+ <div class="c"><h3>단계 변경 기록</h3>${S.stageLog.map(l=>`<div class="row"><span>${short(l.d)}</span><span>${l.stage==='grad'?'프로그램 졸업':`${l.stage}단계 시작`}${l.by?' · '+l.by:''}</span></div>`).join('')}</div>
+ <button class="btn ghost" data-go="setup">설정 수정</button>
+ <button class="btn ghost" id="demo">예시 데이터 불러오기 (발표용)</button>
+ ${window.self===window.top?'<button class="btn ghost" id="export">기록 내보내기 (JSON)</button>':''}
+ <button class="btn red" id="reset">모든 기록 지우기</button>
+ <p class="k">이름·전화번호·주소는 받지 않아요. 기록은 이 기기(브라우저)에만 저장돼요.</p>`}
+};
+
+/* ── 리포트 ── */
+const firstOf=(l,k)=>l.find(m=>m[k]!=null)?.[k];
+const fmt=(k,v)=>v==null?'—':k==='sw'?SWELL[v]:k==='gait'?(v?'예':'아니오'):v;
+const pct=(a,b)=>a!=null&&b>0?Math.round(a/b*100):null;
+const SECT=[
+ ['관절가동범위','ROM · 도(°)',[['flex','굽힘',1],['ext','펴기 결손',-1],['flexOther','반대쪽 굽힘',0]]],
+ ['통증','NRS 0–10',PAINS.map(([k,n])=>[k,n,-1])],
+ ['부종','',[['sw','붓기 (육안)',-1],['girth','둘레 차 (cm)',-1]]],
+ ['기능','',[['chair','30초 의자 일어서기 (회)',1],['balance','한 발 서기 · 수술 쪽 (초)',1],['balanceOther','한 발 서기 · 반대쪽 (초)',0],['gait','정상 보행',1]]]];
+function tbl(rows,list,base){const r=rows.filter(([k])=>list.some(m=>m[k]!=null));if(!r.length)return '';
+ return `<table class="tb"><thead><tr><th>항목</th>${base?'<th>수술 전</th>':''}<th>첫 측정</th><th>최근</th><th>변화</th></tr></thead><tbody>${r.map(([k,n,g])=>{
+  const f=firstOf(list,k),l=lastVal(k,list),cnt=list.filter(m=>m[k]!=null).length;let d='—',c='';
+  if(cnt>1&&k!=='gait'){const x=Math.round((l-f)*10)/10;d=k==='sw'?(x<0?'감소':x>0?'증가':'유지'):(x>0?'+':'')+x;c=!x||!g?'':(x*g>0?'ok':'no')}
+  return `<tr><td>${n}</td>${base?`<td>${fmt(k,base[k])}</td>`:''}<td>${fmt(k,f)}</td><td><b>${fmt(k,l)}</b></td><td class="${c}">${d}</td></tr>`}).join('')}</tbody></table>`}
+function reportView(){const all=S.meas,post=all.filter(m=>m.stage>=1),pre=all.filter(m=>m.stage===0),ms=post.length?post:all,base=post.length?pre[pre.length-1]:null;
+ const head=`<p class="sec">03 — RECOVERY REPORT</p><h1>회복 리포트</h1>`;
+ if(!ms.length)return head+`<div class="c"><h3>아직 측정 기록이 없어요</h3><span class="k">측정하면 이곳에 가동범위·통증·부종·기능이 표로 정리돼요.</span></div><button class="btn" data-go="meas">측정하러 가기</button>`;
+ const L=k=>lastVal(k,ms),other=lastVal('flexOther'),lsiF=pct(L('flex'),other),lsiB=pct(L('balance'),L('balanceOther')),wk=S.sessions.filter(s=>(new Date(dkey())-new Date(s.d))/864e5<28);
+ const lastP=[...ms].reverse().find(m=>(m.ptype&&m.ptype.length)||(m.ploc&&m.ploc.length));
+ const metrics=[['flex','굽힘'],['pain','걸을 때 통증'],['painStair','계단 통증'],['girth','둘레 차'],['chair','의자 일어서기'],['balance','한 발 서기']].filter(([k])=>S.meas.filter(m=>m[k]!=null).length>1);
+ if(!metrics.some(([k])=>k===chartKey))chartKey=metrics[0]?.[0]||'flex';
+ return head+`${pendingCard()}
+ <dl class="meta"><dt>대상</dt><dd>${esc(S.user.knee)} 무릎 · 반월상 연골판 부분 절제술</dd><dt>경과</dt><dd>${dayLabel()}</dd><dt>단계</dt><dd>${S.stage}단계 · ${STAGES[S.stage].name}${S.graduated?' (졸업)':''}</dd><dt>측정</dt><dd>${short(ms[0].d)} – ${short(ms[ms.length-1].d)} · ${ms.length}회${base?` · 수술 전 기준 ${short(base.d)}`:''}</dd></dl>
+ <div class="kpi"><div><small>굽힘</small><b>${L('flex')??'—'}°</b><small>${lsiF?`반대쪽의 ${lsiF}%`:'반대쪽 기록 없음'}</small></div><div><small>걸을 때 통증</small><b>${L('pain')??'—'}<span class="k">/10</span></b><small>첫 측정 ${firstOf(ms,'pain')??'—'}</small></div><div><small>한 발 서기 대칭</small><b class="${lsiB==null?'':lsiB>=80?'ok':'wa'}">${lsiB!=null?lsiB+'%':'—'}</b><small>기준 80%</small></div></div>
+ ${SECT.map(([t,u,rows],i)=>{const tb=tbl(rows,ms,base);if(!tb)return '';return `<div class="sh"><span>0${i+1}</span><b>${t}</b><small>${u}</small></div>${tb}${t==='통증'&&lastP?`<div class="tags"><span class="k" style="background:none;padding:3px 0">${short(lastP.d)} 양상</span>${(lastP.ptype||[]).map(x=>`<span>${x}</span>`).join('')}${(lastP.ploc||[]).map(x=>`<span class="loc">${x}</span>`).join('')}</div>`:''}`}).join('')}
+ ${metrics.length?`<div class="sh"><span>05</span><b>추이</b><small>${base?'수술 전 포함':''}</small></div><div class="chart"><div class="lg" id="lg">${metrics.map(([k,n])=>`<button data-ch="${k}" class="${k===chartKey?'on':''}">${n}</button>`).join('')}</div><div id="bigc">${bigChart(chartKey)}</div></div>`:''}
+ <div class="sh"><span>06</span><b>운동 수행</b><small>최근 4주</small></div>
+ <table class="tb"><tbody><tr><td>운동 기록</td><td><b>${wk.length}회</b></td></tr><tr><td>운동 직후 통증 평균</td><td><b>${wk.length?(wk.reduce((a,s)=>a+s.pain,0)/wk.length).toFixed(1):'—'}</b></td></tr><tr><td>5점 초과</td><td class="${wk.some(s=>s.pain>5)?'no':''}"><b>${wk.filter(s=>s.pain>5).length}회</b></td></tr><tr><td>+2 여유</td><td><b>${wk.filter(s=>s.plus2).length}회</b></td></tr><tr><td>위험 신호 기록</td><td class="${ms.some(m=>m.red&&m.red.length)?'no':''}"><b>${ms.filter(m=>m.red&&m.red.length).length}회</b></td></tr></tbody></table>
+ <div class="sh"><span>07</span><b>단계 기록</b><small></small></div>
+ <table class="tb"><tbody>${S.stageLog.map(l=>`<tr><td>${short(l.d)}</td><td>${l.stage==='grad'?'프로그램 졸업':`${l.stage}단계 ${STAGES[l.stage].name}`}${l.by?` <small>${l.by}</small>`:''}</td></tr>`).join('')}</tbody></table>
+ <div class="sh"><span>08</span><b>총 요약</b><small>첫 측정 → 최근</small></div>
+ ${summaryCard(ms,base,wk)}
+ <button class="btn alt" id="share">리포트 공유하기</button>
+ <button class="btn ghost" data-go="meas">다시 측정하기</button>`}
+/* ── 총 요약: 첫 측정 대비 좋아진 점을 한눈에 ── */
+function summaryCard(ms,base,wk){const f=k=>firstOf(ms,k),l=k=>lastVal(k,ms),two=k=>ms.filter(m=>m[k]!=null).length>1,it=[];
+ const add=(k,t,u,dir,max,msg)=>{if(!two(k))return;const a=f(k),b=l(k);if(a===b&&a===0)return;const better=dir>0?b>a:b<a,worse=dir>0?b<a:b>a;it.push({t,a,b,u,max:max??(Math.max(a,b)*1.15||1),better,worse,msg:msg(a,b,better,worse)})};
+ add('flex','무릎 굽힘','°',1,160,(a,b,g)=>g?`${b-a}° 더 굽혀져요`:'아직 그대로예요');
+ add('ext','펴기 결손','°',-1,20,(a,b,g)=>b===0?'무릎이 끝까지 펴져요':g?`${a-b}° 더 펴져요`:'아직 덜 펴져요');
+ PAINS.forEach(([k,n])=>add(k,`${n} 통증`,'점',-1,10,(a,b,g,w)=>g?`${a-b}점 줄었어요${b===0?' · 이제 안 아파요':''}`:w?`${b-a}점 늘었어요`:'변화 없어요'));
+ add('girth','무릎 둘레 차','cm',-1,null,(a,b,g)=>b<=1?'붓기가 거의 빠졌어요':g?`${a-b}cm 줄었어요`:'아직 부어 있어요');
+ add('balance','한 발 서기','초',1,60,(a,b,g)=>g?`${b-a}초 더 버텨요`:'아직 그대로예요');
+ add('chair','의자 일어서기','회',1,40,(a,b,g)=>g?`${b-a}회 더 일어나요`:'아직 그대로예요');
+ if(!it.length)return `<div class="c"><h3>측정이 2회 이상 쌓이면 총 요약이 생겨요</h3><span class="k">첫 측정과 비교해 무엇이 좋아졌는지 보여드려요.</span></div>`;
+ const good=it.filter(x=>x.better).length,bad=it.filter(x=>x.worse),flexB=base?.flex&&l('flex')!=null?pct(l('flex'),base.flex):null,
+  st0=S.stageLog[0]?.stage,bar=(v,mx,c)=>`<i style="width:${Math.max(3,Math.min(100,v/mx*100))}%;background:${c}"></i>`;
+ return `<div class="sum"><p class="sk">${esc(dayLabel())} · ${short(ms[0].d)}부터 ${ms.length}번 측정</p>
+ <p class="sbig">${it.length}개 중 <b>${good}개</b>가<br>좋아졌어요</p>
+ <div class="sfacts">${flexB?`<span><b>${flexB}%</b>수술 전 대비 굽힘</span>`:''}${typeof st0==='number'&&S.stage>st0?`<span><b>${st0}→${S.stage}단계</b>단계 상승</span>`:''}${wk?.length?`<span><b>${wk.length}회</b>최근 4주 운동</span>`:''}</div>
+ ${it.map(x=>`<div class="si"><div class="sh2"><b>${x.t}</b><span class="${x.better?'ok':x.worse?'no':''}">${x.better?'✓ ':x.worse?'! ':''}${x.msg}</span></div>
+  <div class="sb"><small>처음</small><div class="tr">${bar(x.a,x.max,'var(--line)')}</div><em>${x.a}${x.u}</em></div>
+  <div class="sb"><small>지금</small><div class="tr">${bar(x.b,x.max,x.better?'var(--g)':x.worse?'var(--r)':'var(--blue)')}</div><em><b>${x.b}${x.u}</b></em></div></div>`).join('')}
+ <p class="sfoot">${bad.length?`${bad.map(x=>x.t).join(', ')}은(는) 늘었어요. 강도를 올리지 말고 지켜보고, 계속되면 병원과 상담하세요.`:'꾸준히 해 온 운동이 숫자로 보여요. 지금처럼 계속해요!'}</p></div>
+ <p class="k" style="margin:6px 0 0">측정값을 정리한 것이며 의료적 판단이 아닙니다. 통증은 짧을수록 좋아요.</p>`}
+
+/* ── 소통: 운동재활학과 학생 Q&A + 환자 소통 (artifact db, 온라인에서만) ──
+   qna/ans/talk/talkc 컬렉션. ans(학생 답변)는 Editor(학생 팀)만 쓸 수 있음 */
+let talkMode='qna',talkEx='';
+const CM={fail:false,ready:false,slow:false,uid:null,admin:false,canWrite:true,q:[],a:[],p:[],c:[]};
+const rerenderTalk=()=>{if(cur!=='talk')return;const el=$('#talkList');if(!el){render('talk');return}
+ const keep={};$$('#talkList textarea').forEach(t=>{if(t.value)keep[t.id]=t.value});el.innerHTML=talkList();Object.entries(keep).forEach(([id,v])=>{const t=document.getElementById(id);if(t)t.value=v})};
+(async()=>{try{const c=window.claude;if(!c||typeof c.use!=='function'){CM.fail=true;rerenderTalk();return}
+ const [db,user]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!user){CM.fail=true;render(cur||'intro');return}
+ CM.db=db;CM.uid=await user.id();CM.admin=!!(await user.canEdit());const w=await user.can('data.write');CM.canWrite=w!==false&&!!CM.uid;
+ const sub=(col,key,lim)=>db.collection(col).orderBy('t','desc').limit(lim).onSnapshot(s=>{CM[key]=s.docs.map(d=>({id:d.id,...d.data()}));CM.ready=true;rerenderTalk()},()=>{CM.err=true;rerenderTalk()});
+ sub('qna','q',60);sub('ans','a',300);sub('talk','p',60);sub('talkc','c',300);
+ setTimeout(()=>{if(!CM.ready){CM.slow=true;rerenderTalk()}},10000);if(cur==='talk')render('talk')}catch(e){CM.fail=true;rerenderTalk()}})();
+const nick=()=>S.nick||(S.nick='환자'+Math.floor(100+Math.random()*900));
+const when=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const txt=v=>esc(v).replace(/\n/g,'<br>');
+function talkList(){if(CM.fail)return '';if(!CM.ready)return `<p class="k">${CM.err||CM.slow?'글을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.':'불러오는 중…'}</p>`;
+ const own=x=>x.uid&&x.uid===CM.uid,del=(col,x)=>own(x)||CM.admin?`<button class="lnk" data-del="${col}:${esc(x.id)}">삭제</button>`:'';
+ if(talkMode==='qna'){if(!CM.q.length)return '<p class="k">아직 질문이 없어요. 첫 질문을 남겨 보세요.</p>';
+  return CM.q.map(q=>{const as=CM.a.filter(a=>a.qid===q.id).sort((x,y)=>x.t-y.t);return `<div class="post"><div class="pm"><b>${esc(q.nick||'환자')}</b>${q.stage!=null?`<span class="tg">${+q.stage}단계</span>`:''}${q.ex?`<span class="tg ex">${esc(q.ex)}</span>`:''}<small>${when(q.t)}</small>${del('qna',q)}</div><p>${txt(q.body)}</p>
+   ${as.map(a=>`<div class="ans"><div class="pm"><b>🎓 운동재활학과 학생</b><small>${when(a.t)}</small>${del('ans',a)}</div><p>${txt(a.body)}</p></div>`).join('')||'<p class="k" style="margin:6px 0 0">학생 답변을 기다리고 있어요.</p>'}
+   ${CM.admin?`<div class="reply"><textarea id="a-${esc(q.id)}" rows="2" maxlength="1000" placeholder="학생 답변 쓰기"></textarea><button class="mini" data-ans="${esc(q.id)}">답변</button></div>`:''}</div>`}).join('')}
+ if(!CM.p.length)return '<p class="k">아직 글이 없어요. 첫 이야기를 남겨 보세요.</p>';
+ return CM.p.map(p=>{const cs=CM.c.filter(c=>c.pid===p.id).sort((x,y)=>x.t-y.t);return `<div class="post"><div class="pm"><b>${esc(p.nick||'환자')}</b>${p.stage!=null?`<span class="tg">${+p.stage}단계</span>`:''}<small>${when(p.t)}</small>${del('talk',p)}</div><p>${txt(p.body)}</p>
+  ${cs.map(c=>`<div class="cmt"><b>${esc(c.nick||'환자')}</b> ${txt(c.body)} <small>${when(c.t)}</small>${del('talkc',c)}</div>`).join('')}
+  ${CM.canWrite?`<div class="reply"><textarea id="c-${esc(p.id)}" rows="1" maxlength="500" placeholder="댓글 달기"></textarea><button class="mini" data-cm="${esc(p.id)}">등록</button></div>`:''}</div>`}).join('')}
+const talkView=()=>{const st=STAGES[S.stage];
+ const head=`<p class="sec">04 — COMMUNITY</p><h1>소통</h1><div class="seg" id="tmode" style="margin-bottom:14px"><button type="button" data-v="qna" class="${talkMode==='qna'?'on':''}">🎓 학생에게 질문</button><button type="button" data-v="talk" class="${talkMode==='talk'?'on':''}">💬 환자 소통</button></div>`;
+ if(CM.fail)return head+`<div class="c"><h3>소통 공간은 온라인 앱에서 열려요</h3><span class="k">발표 자료의 QR(claude.ai 앱 링크)로 로그인해서 열면 질문과 글을 볼 수 있어요. 지금 화면(설치형·오프라인)에서는 측정·운동·리포트만 쓸 수 있어요.</span></div>`;
+ const intro=talkMode==='qna'?`<div class="c"><h3>운동이 헷갈리면 물어보세요</h3><span class="k">운동재활학과 학생들이 운동 방법·자세에 답해요. <b>학생 답변은 의료 조언이 아니에요.</b> 통증이 갑자기 심해지거나 위험 신호가 있으면 수술한 병원에 먼저 연락하세요.</span></div>`
+  :`<div class="c"><h3>같은 수술을 받은 분들과 이야기해요</h3><span class="k">회복 경험·팁·응원을 나눠요. <b>실명·연락처·병원 이름은 쓰지 마세요.</b> 다른 환자의 경험은 참고만 하고, 운동은 내 단계 기준을 따르세요.</span></div>`;
+ const form=!CM.canWrite?'<p class="k">이 계정은 읽기만 할 수 있어요. 글을 쓰려면 앱 관리자에게 참여 권한을 요청하세요.</p>':`<div class="compose">
+  ${talkMode==='qna'?`<select id="qEx"><option value="">운동 고르기 (선택)</option>${st.ex.map(e=>`<option ${e[2]===talkEx?'selected':''}>${esc(e[2])}</option>`).join('')}<option ${talkEx==='기타'?'selected':''}>기타</option></select>`:''}
+  <textarea id="tBody" rows="3" maxlength="1000" placeholder="${talkMode==='qna'?'예: 힐 슬라이드 할 때 무릎 안쪽이 당기는데 어디까지 굽혀야 하나요?':'예: 3단계 들어왔어요! 계단 내려갈 때 팁 있을까요?'}"></textarea>
+  <div class="crow"><input id="tNick" maxlength="12" value="${esc(nick())}" aria-label="닉네임"><button class="btn" id="tPost" style="margin:0">${talkMode==='qna'?'질문하기':'글쓰기'}</button></div></div>`;
+ return head+intro+form+`<div id="talkList">${talkList()}</div>`};
+async function talkWrite(col,data){if(!CM.db||!CM.canWrite)return false;try{await CM.db.collection(col).add({...data,uid:CM.uid,t:Date.now()});return true}catch(e){if(e&&e.code==='invalid_argument')CM.canWrite=false;toast(e&&e.code==='quota_exceeded'?'저장 공간이 가득 찼어요':'저장하지 못했어요. 잠시 뒤 다시 해 주세요');return false}}
+
+function commentary(ms=S.meas,base=null){const s=[],f=k=>firstOf(ms,k),l=k=>lastVal(k,ms),two=k=>ms.filter(m=>m[k]!=null).length>1;
+ if(two('flex')){const d=l('flex')-f('flex');s.push(`굽힘 ${f('flex')}°→${l('flex')}°`)}
+ if(two('ext'))s.push(`펴기 결손 ${f('ext')}°→${l('ext')}°`);
+ if(two('pain'))s.push(`걸을 때 통증 ${f('pain')}→${l('pain')}점`);
+ if(two('painStair'))s.push(`계단 통증 ${f('painStair')}→${l('painStair')}점`);
+ if(two('girth'))s.push(`둘레 차 ${f('girth')}→${l('girth')}cm`);
+ if(two('balance'))s.push(`한 발 서기 ${f('balance')}→${l('balance')}초`);
+ let t=s.length?`첫 측정 대비 ${s.join(', ')}.`:'측정이 2회 이상 쌓이면 변화가 정리돼요.';
+ const o=lastVal('flexOther');if(o&&l('flex')!=null)t+=` 굽힘은 반대쪽의 ${pct(l('flex'),o)}%입니다.`;
+ if(base&&base.flex&&l('flex')!=null)t+=` 수술 전 굽힘(${base.flex}°) 대비 ${pct(l('flex'),base.flex)}%.`;
+ if(two('pain')&&l('pain')>f('pain'))t+=' 통증이 늘었으니 강도를 올리지 말고, 계속되면 의료진과 상담하세요.';
+ const reds=ms.filter(m=>m.red&&m.red.length).length;if(reds)t+=` 위험 신호 ${reds}회 기록.`;
+ return t}
+
+function render(id){if(!S.user&&!['setup','intro'].includes(id))id='setup';if(cur!==id&&id!=='setup')setupDraft={};if(id!=='talk'&&cur==='talk')talkEx='';cur=id;closeModal();stopSensor();
+ $('#scr').innerHTML=V[id]();$('#scr').scrollTop=0;$('.app').classList.toggle('bare',id==='intro');
+ $('#tabs').style.display=S.user?'':'none';$('#user').style.visibility=S.user?'visible':'hidden';
+ $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===id))}
+
+/* ── 측정 완료 → 위험 신호 → 관문 확인 → (통과 시) 다음 단계 시작 버튼 ── */
+function finishMeasure(){const st=STAGES[S.stage],opt=st.opt||[],m={d:dkey(),t:Date.now(),stage:S.stage};let err='';
+ for(const k of st.tests){
+  if(k==='pain'){PAINS.forEach(([p])=>m[p]=+$('#'+p).value);m.ptype=$$('#ptype .on').map(b=>b.dataset.v);m.ploc=$$('#ploc .on').map(b=>b.dataset.v);continue}
+  if(k==='sw'||k==='gait'){const o=$(`#${k} .on`);if(!o){err=`${TESTS[k].name}을(를) 골라 주세요.`;break}m[k]=+o.dataset.v;continue}
+  const v=$('#'+k).value;if(v===''){if(opt.includes(k))continue;err=`${TESTS[k].name} 값을 입력해 주세요.`;break}
+  const n=+v;if(!(n>=0&&n<=MAXV[k])){err=`${TESTS[k].name}은(는) 0~${MAXV[k]} 사이로 입력해 주세요.`;break}m[k]=k==='girth'?Math.round(n*2)/2:Math.round(n);const by=$('#'+k).dataset.by;if(by)m[k+'By']=by}
+ if(err){$('#measMsg').textContent=err;return}
+ if(S.stage===3)GRAD.forEach(([,id])=>m[id]=$('#'+id).checked);
+ const prev=[...S.meas].reverse().find(x=>pmax(x)!=null&&(x.stage>=1)===(m.stage>=1)),pm=pmax(m),pp=prev?pmax(prev):null;
+ m.red=$$('.rf:checked').map(c=>c.dataset.l);if(pm>=7||(pp!=null&&pm-pp>=3)){m.red.push('t');m.painFlag=true}
+ S.meas.push(m);
+ const lvl=m.red.includes('e')?'e':m.red.includes('t')?'t':null;
+ if(lvl){S.locked=lvl;S.pending=null;save();render('ex');
+  modal(`<h2 class="no">${lvl==='e'?'지금 119에 전화하세요':'운동을 멈추고 수술한 병원에 연락하세요'}</h2><p>${lvl==='e'?'흉통·숨참은 응급 상황일 수 있어요.':m.painFlag?`통증이 ${pm>=7?'7점 이상이에요':`지난 측정보다 ${pm-pp}점 늘었어요`}. 리포트를 공유하면 상담에 도움이 돼요.`:'위험 신호가 있어요. 리포트를 공유하면 상담에 도움이 돼요.'}</p><p class="k">운동 체크와 단계 올리기가 잠겼어요. 다음 측정에서 위험 신호가 없으면 풀려요.</p>${lvl==='e'?'<a class="btn red" href="tel:119">119 전화</a>':''}<button class="btn ghost" id="mClose">확인</button>`);return}
+ const wasLocked=!!S.locked;S.locked=null;
+ let head,body='';
+ if(S.stage===0){head='수술 전 기준값을 저장했어요';body='<p>양쪽 다리 값이 수술 후 회복을 비교하는 기준이 돼요. 수술을 받은 뒤 <b>수술 날짜</b>를 입력하면 1단계가 열려요.</p>'}
+ else if(S.pending){head='다음 단계로 넘어갈 수 있어요';body='<p class="k">기준은 이미 통과했어요. 준비됐다면 다음 단계를 시작하세요.</p>'}
+ else if(S.stage<3){const nx=S.stage+1,c=UP[nx](m);
+  if(c.ok&&S.user.restrict&&nx===3){head='기준은 통과했지만 의료진 운동 제한이 있어요';body='<p class="k">운동 제한이 있으면 3단계로 올라가지 않아요. 제한이 풀리면 설정에서 바꿔 주세요.</p>'}
+  else if(c.ok){S.pending={to:nx,d:dkey()};head=`🎯 ${nx}단계 기준을 통과했어요!`;body=`<p>${STAGES[nx].name} 단계를 시작할 수 있어요.</p>`}
+  else head=`${S.stage}단계 유지 · ${nx}단계 기준 ${c.rows.filter(x=>x[1]).length}/${c.rows.length}`;
+  body+=`<div class="c">${c.rows.map(x=>`<div class="row"><span>${x[0]} <small class="k">${x[2]}</small></span><span class="${x[1]?'ok':'no'}">${x[1]?'통과':'미달'}</span></div>`).join('')}</div>`}
+ else if(!S.graduated){const ok=GRAD.every(([,id])=>m[id]);
+  if(ok){S.pending={to:'grad',d:dkey()};head='🎓 졸업 기준을 통과했어요!';body='<p>졸업하면 운동 복귀 안내가 열려요. 달리기·점프는 병원 확인 후 시작하세요.</p>'}
+  else head='3단계 진행 중';body+=`<div class="c">${GRAD.map(([t,id])=>`<div class="row"><span>${t}</span><span class="${m[id]?'ok':'no'}">${m[id]?'통과':'미달'}</span></div>`).join('')}</div>`}
+ else head='기록했어요';
+ save();render('ex');
+ modal(`<h2>${head}</h2>${wasLocked?'<p class="ok">위험 신호가 없어 운동 잠금이 풀렸어요.</p>':''}${body}${S.pending&&S.stage>0?`<button class="btn" id="advance2">${S.pending.to==='grad'?'프로그램 졸업하기':`${S.pending.to}단계 시작하기`}</button><button class="btn ghost" id="mClose">지금 단계 계속하기</button>`:'<button class="btn" id="mClose">오늘 운동 보기</button>'}`)}
+
+function reportText(){const ms=S.meas,v=(m,k,u='')=>m[k]!=null?`${m[k]}${u}`:null;
+ return `[마디 회복 리포트] ${dkey()}\n${S.user.knee} 무릎 반월상 연골판 부분 절제술 · ${dayLabel()} · ${S.stage}단계 ${STAGES[S.stage].name}${S.pending?` (${S.pending.to==='grad'?'졸업':S.pending.to+'단계'} 기준 통과, 승인 요청)`:''}\n${commentary(ms.filter(m=>m.stage>=1).length?ms.filter(m=>m.stage>=1):ms)}\n\n측정 기록:\n${ms.map(m=>[`${short(m.d)}${m.stage===0?' (수술 전)':''}`,
+  `통증 걷기 ${m.pain}/굽힘 ${m.painFlex??'-'}/펴기 ${m.painExt??'-'}/계단 ${m.painStair??'-'}/휴식 ${m.painRest??'-'}${m.ptype?.length?' ('+m.ptype.join(',')+(m.ploc?.length?' · '+m.ploc.join(','):'')+')':''}`,
+  v(m,'flex','°')&&'굽힘 '+v(m,'flex','°')+(m.flexBy?`(${m.flexBy==='photo'?'사진':'기울기'})`:''),v(m,'flexOther','°')&&'반대쪽 '+v(m,'flexOther','°'),v(m,'ext','°')&&'펴기 결손 '+v(m,'ext','°'),v(m,'slr','회')&&'SLR '+v(m,'slr','회'),
+  m.sw!=null&&'붓기 '+SWELL[m.sw],v(m,'girth','cm')&&'둘레 차 '+v(m,'girth','cm'),m.gait!=null&&'보행 '+(m.gait?'정상':'비정상'),v(m,'chair','회')&&'일어서기 '+v(m,'chair','회'),
+  v(m,'balance','초')&&'한발서기 '+v(m,'balance','초')+(m.balanceOther!=null?'/'+m.balanceOther+'초':''),m.red&&m.red.length&&'⚠위험 신호'].filter(Boolean).join(' · ')).join('\n')}`}
+async function share(){const txt=reportText();try{if(navigator.share){await navigator.share({title:'마디 회복 리포트',text:txt});return}await navigator.clipboard.writeText(txt);toast('리포트를 복사했어요. 메신저에 붙여넣어 보내세요')}catch(err){if(err.name==='AbortError')return;try{await navigator.clipboard.writeText(txt);toast('리포트를 복사했어요. 메신저에 붙여넣어 보내세요')}catch(e){toast('공유하지 못했어요')}}}
+
+document.addEventListener('change',e=>{if(e.target.id==='phFile')phLoad(e.target.files[0])});
+document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.by)delete e.target.dataset.by;const p=PAINS.find(([k])=>k===e.target.id);if(p){const b=$('#'+p[0]+'V');b.textContent=e.target.value;b.style.color=nrsColor(+e.target.value)}});
+document.addEventListener('click',async e=>{const t=e.target.closest('button,[data-go]');if(!t)return;
+ if(t.dataset.go){if(t.tagName==='A')return;render(t.dataset.go);return}
+ if(t.closest('.chips')){t.classList.toggle('on');return}
+ if(t.closest('.opts')){t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));return}
+ if(t.dataset.am){if(t.dataset.ang)angTarget=t.dataset.ang;angleSheet(t.dataset.am);return}
+ if(t.closest('#tmode')){talkMode=t.dataset.v;render('talk');return}
+ if(t.closest('.seg')){t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));if(t.closest('#status')&&$('#startWrap'))$('#startWrap').style.display=t.dataset.v==='post'?'block':'none';if(t.closest('#restrict'))$('#memoWrap').style.display=t.dataset.v==='1'?'block':'none';return}
+ if(t.closest('#pp')){postPain=+t.dataset.v;t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));$('#ppMsg').innerHTML=postPain<=5?'<b class="ok">0~5점</b> 괜찮아요.':'<b class="no">5점 초과</b> 다음 번엔 강도를 낮춰요. 내일 아침 통증·붓기를 확인하세요.';return}
+ if(t.dataset.ck){const id=t.dataset.ck,d=dkey(),ix=S.exLog.findIndex(l=>l.d===d&&l.stage===S.stage&&l.id===id);
+  if(ix>=0)S.exLog.splice(ix,1);else S.exLog.push({d,stage:S.stage,id,done:true});save();const y=$('#scr').scrollTop;render('ex');$('#scr').scrollTop=y;return}
+ if(t.dataset.ch){chartKey=t.dataset.ch;$$('#lg button').forEach(b=>b.classList.toggle('on',b===t));$('#bigc').innerHTML=bigChart(chartKey);return}
+ if(t.dataset.ask){const e=STAGES[S.stage].ex.find(x=>x[0]===t.dataset.ask);talkMode='qna';talkEx=e?e[2]:'';render('talk');return}
+ if(t.dataset.ans){const a=$('#a-'+CSS.escape(t.dataset.ans)),v=a.value.trim();if(!v)return;t.disabled=true;if(await talkWrite('ans',{qid:t.dataset.ans,body:v}))a.value='';t.disabled=false;return}
+ if(t.dataset.cm){const a=$('#c-'+CSS.escape(t.dataset.cm)),v=a.value.trim();if(!v)return;t.disabled=true;if(await talkWrite('talkc',{pid:t.dataset.cm,nick:S.nick||nick(),body:v}))a.value='';t.disabled=false;return}
+ if(t.dataset.del){const [col,id]=t.dataset.del.split(':');if(!sure(t,'한 번 더 누르면 삭제'))return;try{await CM.db.doc(col+'/'+id).delete()}catch(e){toast('삭제하지 못했어요')}return}
+ switch(t.id){
+ case 'tPost':{const v=$('#tBody').value.trim(),n=($('#tNick').value.trim()||nick()).slice(0,12);if(!v){toast('내용을 써 주세요');return}
+  S.nick=n;save();t.disabled=true;const ok=await talkWrite(talkMode==='qna'?'qna':'talk',{nick:n,stage:S.stage,body:v.slice(0,1000),...(talkMode==='qna'?{ex:$('#qEx').value}:{})});t.disabled=false;
+  if(ok){$('#tBody').value='';talkEx='';toast(talkMode==='qna'?'질문을 올렸어요. 학생이 답하면 여기에 보여요':'글을 올렸어요')}return}
+ case 'setupGo':{const status=$('#status .on')?.dataset.v,age=$('#age').value,knee=$('#knee .on')?.dataset.v,surg=$('#surg').value,r=$('#restrict .on')?.dataset.v,memo=$('#memo').value.trim(),agree=$('#agree').checked,start=+($('#start .on')?.dataset.v||1);
+  setupDraft={status,age,knee,surg,restrict:r,memo,start};
+  const miss=!age?'연령대':!knee?'수술한 무릎':!status?'지금 상태':!surg?'수술 날짜':r==null?'의료진 운동 제한':'';
+  if(miss){$('#setupMsg').textContent=miss+'을(를) 입력해 주세요.';return}
+  if(status==='post'&&surg>dkey()){$('#setupMsg').textContent='수술 받은 날짜가 오늘 이후예요. 날짜나 상태를 확인해 주세요.';return}
+  if(status==='pre'&&surg<dkey()){$('#setupMsg').textContent='예정일이 이미 지났어요. 수술을 받았다면 "수술 받음"을 골라 주세요.';return}
+  if(status==='post'&&!S.user){const dd=Math.round((new Date(dkey())-new Date(surg))/864e5),min=STARTS.find(x=>x[0]===start)[2];if(dd<min){$('#setupMsg').textContent=`${start}단계는 수술 후 ${min/7}주 이후부터 고를 수 있어요. 1단계부터 시작하세요.`;return}}
+  if(!agree){$('#setupMsg').textContent='안내를 확인하고 체크해 주세요.';return}
+  const first=!S.user;S.user={id:S.user?.id||uid(),status:S.user?.status==='post'?'post':status,age,knee,surg,restrict:r==='1',memo:r==='1'?memo:'',agree:true};
+  if(first){S.stage=status==='pre'?0:start;S.stageLog=[{d:dkey(),stage:S.stage,...(S.stage>1?{by:'시작 단계 선택'}:{})}]}save();setupDraft={};toast(first?'준비 완료! 이번 주 무릎 상태부터 측정해요':'저장했어요');render(first?'meas':'profile');return}
+ case 'measGo':finishMeasure();return;
+ case 'confirmGo':{const d=$('#cSurg').value;
+  if(!d||d>dkey()){$('#cMsg').innerHTML='<p class="k no">오늘 또는 그 이전 날짜를 입력해 주세요.</p>';return}
+  S.user={...S.user,surg:d,status:'post'};S.stage=1;S.stageLog.push({d:dkey(),stage:1,by:'수술 날짜 입력'});save();toast('1단계 「가동성 회복」이 열렸어요');render('meas');return}
+ case 'mClose':closeModal();return;
+ case 'angClose':stopSensor();phClear();closeModal();return;
+ case 'phReset':ph.pts=[];phDraw();return;
+ case 'phUse':{const v=t.dataset.v;if(v==='')return;const el=$('#'+angTarget);el.value=v;el.dataset.by='photo';phClear();closeModal();toast(`사진으로 잰 ${angRes(v)}를 입력했어요`);return}
+ case 'angGo':{t.disabled=true;
+  if(!await startSensor()){t.hidden=true;const ip=(id,ph)=>`<input type="number" inputmode="numeric" id="${id}" min="0" max="90" placeholder="${ph} °" aria-label="${ph} 기울기" style="flex:1;font-size:18px;padding:10px;border:1px solid var(--line);border-radius:12px;min-height:48px;background:var(--card)">`;
+  $('#angS').innerHTML='<b class="no">이 화면에서는 폰 기울기 센서를 쓸 수 없어요. 센서 권한을 허용했는지 확인해 주세요.</b><br>대신 폰의 <b>수평계</b>로 잔 숫자를 넣으면 더해서 계산해요. (아이폰: 기본 「측정」 앱 → 수평 / 안드로이드: 수평계 앱) 같은 자세에서 폰을 허벅지 앞, 정강이 앞에 차례로 올려 나온 각도를 적어 주세요.<div class="row2" style="margin-top:8px">'+ip('tThigh','허벅지')+ip('tShin','정강이')+'</div><button class="btn alt" id="angManual">더해서 계산</button><span class="k">또는 위의 「📷 사진」으로 재도 돼요.</span>';t.disabled=false;return}
+  $('#angS').textContent='움직이지 말고 잠시 기다려 주세요…';const r=await steady();t.disabled=false;
+  if(!r){$('#angS').textContent='센서 값을 읽지 못했어요. 다시 눌러 주세요.';return}
+  if(r.shaky){$('#angS').textContent='폰이 흔들렸어요. 다리를 고정하고 다시 눌러 주세요.';return}
+  if(ang.step===0){ang={step:1,thigh:r.avg};$('#s2').classList.add('on');$('#angS').innerHTML=`허벅지 ${Math.round(r.avg)}° 기록. 자세를 그대로 두고 폰을 <b>정강이 앞쪽</b>에 같은 방향으로 올린 뒤 누르세요.`;t.textContent='② 정강이 측정'}
+  else{const v=Math.max(0,Math.round(ang.thigh+r.avg));$('#angV').textContent=v+'°';stopSensor();$('#angS').innerHTML=esc('측정 완료! '+angRes(v))+'<br><span class="k">'+angHint()+'</span>'+(angWarn(v)?'<br><b class="no">보통보다 큰 값이에요. 폰을 허벅지·정강이 앞에 반듯하게 올렸는지 확인해 주세요.</b>':'');t.outerHTML=`<button class="btn" id="angUse" data-v="${v}">${v}° 입력하기</button>`}
+  return}
+ case 'angManual':{const ta=$('#tThigh').value,tb=$('#tShin').value,a=+ta,b=+tb;
+  if(ta===''||tb===''||!(a>=0&&a<=90&&b>=0&&b<=90)){toast('허벅지·정강이 각도를 0~90 사이로 넣어 주세요');return}
+  const v=Math.round(a+b);$('#angV').textContent=v+'°';
+  $('#angS').innerHTML=esc(`허벅지 ${a}° + 정강이 ${b}° = `+angRes(v))+'<br><span class="k">'+angHint()+'</span>'+(angWarn(v)?'<br><b class="no">보통보다 큰 값이에요. 폰을 허벅지·정강이 앞에 반듯하게 올렸는지 확인해 주세요.</b>':'')+`<button class="btn" id="angUse" data-v="${v}">${v}° 입력하기</button>`;return}
+ case 'angUse':{const el=$('#'+angTarget);el.value=t.dataset.v;el.dataset.by='tilt';closeModal();toast(`기울기로 잰 ${angRes(t.dataset.v)}를 입력했어요`);return}
+ case 'exGo':postPain=null;modal(`<h2>수고했어요! 오늘 운동 기록</h2><p class="k" style="margin:0 0 6px">운동 직후 통증 (0~10)</p><div class="nrs" id="pp">${[...Array(11)].map((_,i)=>`<button data-v="${i}" style="background:${nrsColor(i)}">${i}</button>`).join('')}</div><p class="k" id="ppMsg"></p>
+  <label class="chk"><input type="checkbox" id="plus2"><span>마지막 세트에서 2회 이상 더 할 수 있었어요 (+2 규칙)</span></label><button class="btn" id="sessGo">저장하고 리포트 보기</button>`);return;
+ case 'sessGo':{if(postPain===null){$('#ppMsg').textContent='통증 점수를 골라 주세요.';return}
+  const p2=$('#plus2').checked;S.sessions.push({d:dkey(),stage:S.stage,pain:postPain,plus2:p2});save();render('report');
+  toast(postPain>5?'5점 초과로 기록했어요. 다음 번엔 강도를 낮추세요':p2?'+2 여유! 다음 번엔 한 단계만 강하게 해 보세요':'오늘 운동을 기록했어요');return}
+ case 'share':case 'share2':share();return;
+ case 'advance':case 'advance2':{if(!S.pending)return;const to=S.pending.to;S.pending=null;closeModal();
+  if(to==='grad'){S.graduated=true;S.stageLog.push({d:dkey(),stage:'grad',by:'기준 통과'});save();render('report');toast('🎓 프로그램을 졸업했어요!');return}
+  S.stage=to;S.stageLog.push({d:dkey(),stage:to,by:'기준 통과'});save();render('ex');toast(`${to}단계 「${STAGES[to].name}」 운동이 열렸어요`);return}
+ case 'demo':{if(!sure(t,'한 번 더 누르면 지금 기록이 예시 데이터로 바뀌어요'))return;const t0=Date.now(),day=i=>dkey(new Date(t0-i*864e5));
+  S.user={...S.user,surg:day(30),status:'post'};
+  const M=(a,stage,p,o)=>({d:day(a),t:t0-a*864e5,stage,red:[],pain:p[0],painFlex:p[1],painExt:p[2],painStair:p[3],painRest:p[4],...o});
+  S.meas=[M(36,0,[3,4,1,4,1],{ptype:['찌릿함'],ploc:['안쪽'],flex:136,flexOther:140,chair:12,balance:22,balanceOther:30}),
+   M(28,1,[6,6,4,7,3],{ptype:['욱신욱신','뻐근·당김'],ploc:['전체'],flex:62,ext:8,slr:3,sw:2}),M(24,1,[5,5,3,6,2],{ptype:['뻐근·당김'],ploc:['무릎뼈 앞'],flex:84,ext:4,slr:7,sw:2}),M(21,1,[3,4,1,5,1],{ptype:['뻐근·당김'],ploc:['무릎뼈 앞'],flex:104,ext:0,slr:12,sw:1}),
+   M(17,2,[3,3,1,4,0],{flex:112,girth:2,gait:0,balance:10,balanceOther:30}),M(13,2,[2,3,0,3,0],{flex:118,girth:1.5,gait:1,balance:16,balanceOther:30}),M(9,2,[2,2,0,3,0],{flex:122,girth:1,gait:1,balance:21,balanceOther:30}),M(5,2,[1,2,0,2,0],{ptype:['뻐근·당김'],ploc:['안쪽'],flex:127,flexOther:140,girth:.5,gait:1,balance:25,balanceOther:30}),
+   M(1,3,[1,1,0,2,0],{ptype:['뻐근·당김'],ploc:['안쪽'],flex:131,girth:.5,chair:14,balance:26,balanceOther:30,g1:true,g2:false})];
+  S.stage=3;S.stageLog=[{d:day(40),stage:0},{d:day(29),stage:1,by:'수술 날짜 입력'},{d:day(20),stage:2,by:'기준 통과'},{d:day(4),stage:3,by:'기준 통과'}];
+  S.sessions=[[20,1,3],[18,2,4],[15,2,3],[12,2,2],[8,2,2],[3,3,3],[1,3,2]].map(([a,s,p])=>({d:day(a),stage:s,pain:p,plus2:p<=2}));
+  S.exLog=[];S.locked=null;S.pending=null;S.graduated=false;chartKey='flex';save();toast('예시 데이터를 불러왔어요');render('report');return}
+ case 'export':{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download=`madi-${dkey()}.json`;a.click();return}
+ case 'reset':if(!sure(t,'한 번 더 누르면 모든 기록이 지워져요 (되돌릴 수 없음)'))return;S={...def};save();render('intro');return;
+ }
+});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'){stopSensor();phClear();closeModal()}});
+
+render('intro');
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+</script>
+</body>
+</html>
