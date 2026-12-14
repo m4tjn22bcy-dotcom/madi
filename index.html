@@ -83,6 +83,7 @@ details summary::before{content:'ⓘ ';}
 .ck:disabled{cursor:not-allowed;opacity:.5}
 .cnt{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-weight:700}
 .memo{border:1px dashed var(--y);border-radius:14px;padding:12px;font-size:14px;margin:0 0 14px}
+.kitl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.kitl button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;min-height:38px;font-size:14px;cursor:pointer;color:inherit}.kitl button.x{background:transparent;color:var(--mute);border-style:dashed}.kitl small{font-size:11px}
 /* 리포트 */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .rc{background:var(--soft);border-radius:16px;padding:12px}
@@ -271,11 +272,19 @@ const REFD={1:14,2:42,3:56};
 /* 운동 요일: 횟수는 프로그램대로 고정 [최소, 최대], 요일만 사용자가 고름. 1단계는 매일 */
 const DOW=['일','월','화','수','목','금','토'],DOWO=[1,2,3,4,5,6,0],WK={0:[2,3],2:[3,3],3:[3,3]};
 let dowOpen=false;
-/* 단계별 키트: [이름, 새로 받는 도구, 이전 키트에서 계속 쓰는 도구] */
-const KITS={0:['첫마디',['마사지볼','롱밴드','미니 루프밴드','슬라이딩 디스크'],[]],
- 1:['한마디',['냉찜질팩','슬라이딩 디스크','마사지볼','발목 모래주머니 1kg'],[]],
- 2:['두마디',['롱밴드 + 도어앵커','미니 루프밴드','밸런스 쿠션'],['마사지볼','모래주머니']],
- 3:['세마디',['롱밴드 (강)','발목 모래주머니 2kg'],['마사지볼','밸런스 쿠션']]};
+/* 소도구 원가(원) · 단계별 키트: [이름, 구성(그 단계부터 시작해도 쓸 수 있는 단독 구성), 판매가] */
+const TOOL={'마사지볼':2000,'롱밴드':5880,'미니 루프밴드':5381,'슬라이딩 디스크':5150,'관절각도기':7401,'줄자':1000,'냉찜질팩':7430,'모래주머니 1kg':8500,'도어앵커':4900,'밸런스 쿠션':7788,'롱밴드 (강)':9820,'모래주머니 2kg':5000};
+const KITS={0:['첫마디',['마사지볼','롱밴드','미니 루프밴드','슬라이딩 디스크','관절각도기','줄자'],39900],
+ 1:['한마디',['냉찜질팩','슬라이딩 디스크','마사지볼','모래주머니 1kg','관절각도기','줄자'],44900],
+ 2:['두마디',['롱밴드','도어앵커','미니 루프밴드','밸런스 쿠션','마사지볼','모래주머니 1kg','관절각도기','줄자'],59900],
+ 3:['세마디',['롱밴드 (강)','모래주머니 2kg','밸런스 쿠션','마사지볼','관절각도기','줄자'],44900]};
+const won=n=>n.toLocaleString('ko-KR')+'원';
+/* 이미 가진 도구: 지나온 단계 키트 + 사용자가 직접 켜고 끈 것 */
+const ownSet=()=>{const s=new Set();(S.stageLog||[]).forEach(l=>{if(l.stage<=S.stage&&KITS[l.stage])KITS[l.stage][1].forEach(t=>s.add(t))});Object.entries(S.own||{}).forEach(([t,v])=>v?s.add(t):s.delete(t));return s};
+const kitBuy=i=>{const [,tl,pr]=KITS[i],own=ownSet(),cut=tl.filter(t=>own.has(t)),off=Math.round(cut.reduce((a,t)=>a+TOOL[t],0)/100)*100;
+ return `<div class="kitl">${tl.map(t=>`<button data-own="${t}" class="${own.has(t)?'x':''}">${own.has(t)?`<s>${t}</s> <small>있음</small>`:t}</button>`).join('')}</div>
+ <div style="margin-top:8px"><b>${cut.length?`<s class="k">${won(pr)}</s> → <span class="ok">${won(pr-off)}</span>`:won(pr)}</b> <span class="k">${cut.length?`이미 있는 소도구 ${cut.length}개 빼고`:'전체 구성'}</span></div>
+ <span class="k" style="font-size:12px">이미 있는 도구를 누르면 빼거나 다시 넣을 수 있어요</span>`};
 const SWELL=['없음','약간','보통','심함'];
 
 /* 다음 단계 관문 (프로그램 문서) */
@@ -429,12 +438,12 @@ const AGES=['10대','20대','30대','40대','50대','60대','70대 이상'];
 const stageSince=()=>{const l=[...S.stageLog].reverse().find(x=>x.stage===S.stage);return l?Math.round((new Date(dkey())-new Date(l.d))/864e5):0};
 const weekOk=()=>{const l=S.meas[S.meas.length-1];return l&&Math.round((new Date(dkey())-new Date(l.d))/864e5)<7};
 const stageCard=()=>{const st=STAGES[S.stage];return `<div class="stagecard"><div class="lbl">STAGE 0${S.stage} · ${st.ref}</div><div class="nm">${st.name}</div><div class="ds">${st.desc}</div><div class="bar">${[0,1,2,3].map(i=>`<i class="${i<=S.stage?'on':''}"></i>`).join('')}</div></div>${S.stage===0?surgeryPrompt():''}`};
-const kitCard=()=>{const k=KITS[S.stage];if(!k||S.graduated)return '';const [nm,nw,old]=k;
- let nx='';if(S.stage===0)nx=`<div class="memo" style="margin-top:10px"><b>수술 후에는 「한마디」로 바꿔요</b><br><span class="k">수술 후 1단계 도구: ${KITS[1][1].join(' · ')}</span></div>`;
+const kitCard=()=>{const k=KITS[S.stage];if(!k||S.graduated)return '';const [nm,tl]=k;
+ let nx='';if(S.stage===0)nx=`<div class="memo" style="margin-top:10px"><b>수술 후에는 「한마디」로 바꿔요</b>${kitBuy(1)}</div>`;
  else if(S.stage<3&&!S.locked){const n=KITS[S.stage+1],m=[...S.meas].reverse().find(x=>x.stage===S.stage);
   const c=m?UP[S.stage+1](m):null,ready=S.pending&&S.pending.to===S.stage+1,two=c?c.rows.filter(x=>x[2]==='3개 중 2개'):[],miss=c?c.rows.filter(x=>!x[1]&&x[2]!=='3개 중 2개').length+(two.length?Math.max(0,2-two.filter(x=>x[1]).length):0):0,near=c&&!c.ok&&miss===1;
-  if(ready||near)nx=`<div class="memo" style="margin-top:10px"><b class="wa">📦 다음 키트 「${n[0]}」${ready?'가 있어야 다음 단계를 시작할 수 있어요':'를 미리 준비하세요'}</b><br><span class="k">${ready?'':'다음 단계 기준이 거의 다 찼어요. 배송 기간에 운동이 끊기지 않게 미리 준비해요. '}새로 받는 도구: ${n[1].join(' · ')}</span></div>`}
- return `<div class="c"><h3>🧰 이번 단계 키트 · ${nm}</h3><span class="k">새 도구: ${nw.join(' · ')}${old.length?`<br>계속 쓰는 도구: ${old.join(' · ')}`:''}</span>${nx}</div>`};
+  if(ready||near)nx=`<div class="memo" style="margin-top:10px"><b class="wa">📦 다음 키트 「${n[0]}」${ready?'가 있어야 다음 단계를 시작할 수 있어요':'를 미리 준비하세요'}</b><br><span class="k">${ready?'':'다음 단계 기준이 거의 다 찼어요. 배송 기간에 운동이 끊기지 않게 미리 준비해요.'}</span>${kitBuy(S.stage+1)}</div>`}
+ return `<div class="c"><h3>🧰 이번 단계 키트 · ${nm}</h3><span class="k">${tl.join(' · ')}</span>${nx}</div>`};
 const weekN=()=>{const t=new Date(),s=new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+6)%7)),ks=dkey(s),kt=dkey(t);return S.sessions.filter(x=>x.stage===S.stage&&x.d>=ks&&x.d<=kt).length};
 const dayCard=()=>{if(S.graduated||S.locked)return '';const n=weekN();
  if(S.stage===1)return `<div class="c"><h3>📅 1단계는 매일 해요</h3><span class="k">이번 주 운동 기록 ${n}회</span></div>`;
@@ -671,6 +680,7 @@ document.addEventListener('change',e=>{if(e.target.id==='phFile')phLoad(e.target
 document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.by)delete e.target.dataset.by;const p=PAINS.find(([k])=>k===e.target.id);if(p){const b=$('#'+p[0]+'V');b.textContent=e.target.value;b.style.color=nrsColor(+e.target.value)}});
 document.addEventListener('click',async e=>{const t=e.target.closest('button,[data-go]');if(!t)return;
  if(t.dataset.go){if(t.tagName==='A')return;render(t.dataset.go);return}
+ if(t.dataset.own){const k=t.dataset.own;S.own={...(S.own||{}),[k]:!ownSet().has(k)};save();const y=$('#scr').scrollTop;render('ex');$('#scr').scrollTop=y;return}
  if(t.closest('.chips')){t.classList.toggle('on');return}
  if(t.closest('.opts')){t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));return}
  if(t.dataset.am){if(t.dataset.ang)angTarget=t.dataset.ang;angleSheet(t.dataset.am);return}
