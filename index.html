@@ -268,6 +268,9 @@ const RTS={cond:'한 다리 스쿼트 60° 바른 자세 10회 → 병원 근력
 /* 시작 단계 고르기 기준 */
 const STARTS=[[1,'아직 다 안 펴지거나, 무릎 편 채 다리 들기(SLR)가 어려워요',0],[2,'다 펴지고 SLR 10회 가능 · 굽힘 115° 이상',7],[3,'굽힘 125° 이상 · 붓기 없음 · 목발 없이 정상 보행',28]];
 const REFD={1:14,2:42,3:56};
+/* 운동 요일: 횟수는 프로그램대로 고정 [최소, 최대], 요일만 사용자가 고름. 1단계는 매일 */
+const DOW=['일','월','화','수','목','금','토'],DOWO=[1,2,3,4,5,6,0],WK={0:[2,3],2:[3,3],3:[3,3]};
+let dowOpen=false;
 /* 단계별 키트: [이름, 새로 받는 도구, 이전 키트에서 계속 쓰는 도구] */
 const KITS={0:['첫마디',['마사지볼','롱밴드','미니 루프밴드','슬라이딩 디스크'],[]],
  1:['한마디',['냉찜질팩','슬라이딩 디스크','마사지볼','발목 모래주머니 1kg'],[]],
@@ -432,6 +435,14 @@ const kitCard=()=>{const k=KITS[S.stage];if(!k||S.graduated)return '';const [nm,
   const c=m?UP[S.stage+1](m):null,ready=S.pending&&S.pending.to===S.stage+1,two=c?c.rows.filter(x=>x[2]==='3개 중 2개'):[],miss=c?c.rows.filter(x=>!x[1]&&x[2]!=='3개 중 2개').length+(two.length?Math.max(0,2-two.filter(x=>x[1]).length):0):0,near=c&&!c.ok&&miss===1;
   if(ready||near)nx=`<div class="memo" style="margin-top:10px"><b class="wa">📦 다음 키트 「${n[0]}」${ready?'가 있어야 다음 단계를 시작할 수 있어요':'를 미리 준비하세요'}</b><br><span class="k">${ready?'':'다음 단계 기준이 거의 다 찼어요. 배송 기간에 운동이 끊기지 않게 미리 준비해요. '}새로 받는 도구: ${n[1].join(' · ')}</span></div>`}
  return `<div class="c"><h3>🧰 이번 단계 키트 · ${nm}</h3><span class="k">새 도구: ${nw.join(' · ')}${old.length?`<br>계속 쓰는 도구: ${old.join(' · ')}`:''}</span>${nx}</div>`};
+const weekN=()=>{const t=new Date(),s=new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+6)%7)),ks=dkey(s),kt=dkey(t);return S.sessions.filter(x=>x.stage===S.stage&&x.d>=ks&&x.d<=kt).length};
+const dayCard=()=>{if(S.graduated||S.locked)return '';const n=weekN();
+ if(S.stage===1)return `<div class="c"><h3>📅 1단계는 매일 해요</h3><span class="k">이번 주 운동 기록 ${n}회</span></div>`;
+ if(!S.meas.some(m=>m.stage===S.stage))return '';
+ const [lo,hi]=WK[S.stage],rng=lo===hi?`${lo}회`:`${lo}~${hi}회`,sel=(S.days||{})[S.stage];
+ if(!sel||dowOpen)return `<div class="c" style="border:2px solid var(--acc)"><h3>📅 운동할 요일을 골라 주세요 <small class="k">주 ${rng}</small></h3><span class="k">${S.stage===2?'고른 요일에 근력 운동을 해요. 1단계 가동성 운동은 매일 해요. ':'근력이 붙으려면 운동 사이에 쉬는 날이 필요해요. '}하루씩 띄워서 고르는 걸 추천해요 (예: 월·수·금).</span>${chips('dowPick',DOWO.map(i=>DOW[i]),(sel||[]).map(i=>DOW[i]))}<button class="btn" id="dowSave" style="margin-top:10px">요일 저장</button></div>`;
+ const td=new Date().getDay(),on=sel.includes(td),nx=[1,2,3,4,5,6,7].map(k=>(td+k)%7).find(d=>sel.includes(d));
+ return `<div class="c"><h3>📅 ${sel.map(i=>DOW[i]).join('·')} · 이번 주 <span class="${n>=lo?'ok':''}">${n}회</span> <small class="k">목표 주 ${rng}</small></h3><span class="k">${on?'오늘은 운동하는 날이에요.':`오늘은 쉬는 날이에요. 다음 운동은 ${DOW[nx]}요일이에요.${S.stage===2?' 1단계 가동성 운동은 오늘도 해요.':''}`}${n>=lo?' 이번 주 목표를 채웠어요 👍':''}</span><br><button class="btn ghost" id="dowEdit" style="margin-top:8px">요일 바꾸기</button></div>`};
 const surgeryPrompt=()=>days()>=0?`<div class="c" style="border:2px solid var(--acc)"><h3>수술을 받으셨나요?</h3><span class="k">실제 수술 날짜를 입력하면 1단계 「가동성 회복」이 열려요.</span><button class="btn" data-go="confirm">수술 날짜 입력</button></div>`:'';
 const pendingCard=()=>S.pending?`<div class="c" style="border:2px solid var(--g)"><h3 class="ok">🎯 ${S.pending.to==='grad'?'졸업 기준을 통과했어요':`${S.pending.to}단계로 넘어갈 수 있어요`}</h3><span class="k">${short(S.pending.d)} 측정에서 기준을 모두 통과했어요. ${S.pending.to==='grad'?'졸업하면 운동 복귀 안내가 열려요.':'준비됐다면 다음 단계를 시작하세요. 아직 불안하면 지금 단계를 더 해도 괜찮아요.'}</span><button class="btn" id="advance">${S.pending.to==='grad'?'프로그램 졸업하기':`${S.pending.to}단계 「${STAGES[S.pending.to].name}」 시작하기`}</button></div>`:'';
 const chips=(id,list,sel=[])=>`<div class="chips" id="${id}">${list.map(x=>`<button type="button" data-v="${x}" class="${sel.includes(x)?'on':''}">${x}</button>`).join('')}</div>`;
@@ -478,7 +489,7 @@ meas:()=>{const st=STAGES[S.stage],last=S.meas[S.meas.length-1],opt=st.opt||[];
 ex:()=>{const st=STAGES[S.stage],today=dkey(),done=new Set(S.exLog.filter(l=>l.d===today&&l.stage===S.stage).map(l=>l.id)),
  n=st.ex.filter(e=>done.has(e[0])).length,need=!weekOk(),dis=S.locked||need,over=S.stage>=1&&!S.graduated&&!S.pending&&stageSince()>REFD[S.stage];
  const exRow=e=>{const [id,ic,nm,dose,tool,warn,,q]=e,v=VIDEOS[id];return `<div class="ex"><div class="exi">${ic}</div><div class="exb"><b>${nm}</b><span class="k">${dose} · <span class="tool">${tool}</span>${warn!=='—'?`<br>⚠ ${warn}`:''}</span><br><a href="${v||'https://www.youtube.com/results?search_query='+encodeURIComponent(q)}" target="_blank" rel="noopener">▶ 영상 보기${v?'':' <small>(촬영 전 임시 검색)</small>'}</a> <button class="ask" data-ask="${id}">💬 질문</button></div><button class="ck ${done.has(id)?'on':''}" data-ck="${id}" aria-label="${nm} 완료" ${dis?'disabled':''}>✓</button></div>`};
- return `<p class="sec">02 — REHABILITATION</p><h1>오늘의 재활운동</h1>${stageCard()}${kitCard()}
+ return `<p class="sec">02 — REHABILITATION</p><h1>오늘의 재활운동</h1>${stageCard()}${kitCard()}${dayCard()}
  ${S.locked?`<div class="c redbox"><h3 class="no">${S.locked==='e'?'지금 119에 전화하세요':'운동을 멈추고 수술한 병원에 연락하세요'}</h3><span>다음 측정에서 위험 신호가 없으면 잠금이 풀려요.</span>${S.locked==='e'?'<a class="btn red" href="tel:119">119 전화</a>':''}<button class="btn ghost" data-go="meas">다시 측정하기</button></div>`:''}
  ${need&&!S.locked?`<div class="c"><h3>이번 주 측정을 먼저 해 주세요</h3><span class="k">측정은 주 1회예요. 측정하면 7일 동안 운동이 열려요.</span><button class="btn" data-go="meas">측정하러 가기</button></div>`:''}
  ${over?`<div class="c" style="border:2px solid var(--y)"><h3 class="wa">참고 기간(${st.ref})이 지났어요</h3><span class="k">이 단계를 시작한 지 ${stageSince()}일이에요. 다음 단계 기준을 계속 못 맞추면 수술한 병원과 상담하세요.</span></div>`:''}
@@ -709,6 +720,10 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   const v=Math.round(a+b);$('#angV').textContent=v+'°';
   $('#angS').innerHTML=esc(`허벅지 ${a}° + 정강이 ${b}° = `+angRes(v))+'<br><span class="k">'+angHint()+'</span>'+(angWarn(v)?'<br><b class="no">보통보다 큰 값이에요. 폰을 허벅지·정강이 앞에 반듯하게 올렸는지 확인해 주세요.</b>':'')+`<button class="btn" id="angUse" data-v="${v}">${v}° 입력하기</button>`;return}
  case 'angUse':{const el=$('#'+angTarget);el.value=t.dataset.v;el.dataset.by='tilt';closeModal();toast(`기울기로 잰 ${angRes(t.dataset.v)}를 입력했어요`);return}
+ case 'dowSave':{const v=[...document.querySelectorAll('#dowPick button.on')].map(b=>DOW.indexOf(b.dataset.v)),[lo,hi]=WK[S.stage];
+  if(v.length<lo||v.length>hi){toast(`요일을 ${lo===hi?lo:lo+'~'+hi}개 골라 주세요 (주 ${lo===hi?lo:lo+'~'+hi}회)`);return}
+  S.days={...(S.days||{}),[S.stage]:v.sort((a,b)=>(a+6)%7-(b+6)%7)};dowOpen=false;save();render('ex');return}
+ case 'dowEdit':dowOpen=true;render('ex');return;
  case 'exGo':postPain=null;modal(`<h2>수고했어요! 오늘 운동 기록</h2><p class="k" style="margin:0 0 6px">운동 직후 통증 (0~10)</p><div class="nrs" id="pp">${[...Array(11)].map((_,i)=>`<button data-v="${i}" style="background:${nrsColor(i)}">${i}</button>`).join('')}</div><p class="k" id="ppMsg"></p>
   <label class="chk"><input type="checkbox" id="plus2"><span>마지막 세트에서 2회 이상 더 할 수 있었어요 (+2 규칙)</span></label><button class="btn" id="sessGo">저장하고 리포트 보기</button>`);return;
  case 'sessGo':{if(postPain===null){$('#ppMsg').textContent='통증 점수를 골라 주세요.';return}
