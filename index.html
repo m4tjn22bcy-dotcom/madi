@@ -342,7 +342,9 @@ const def={user:null,stage:1,stageLog:[],meas:[],exLog:[],sessions:[],locked:nul
 let S;try{S=Object.assign({},def,JSON.parse(localStorage.getItem('madi-v3')||'{}'))}catch(e){S={...def}}
 const save=()=>{try{localStorage.setItem('madi-v3',JSON.stringify(S))}catch(e){}};
 const uid=()=>'u-'+Math.random().toString(36).slice(2,10);
-const dayLabel=()=>{const d=days();return d<0?`수술까지 D-${-d}`:d===0?'수술 당일':`수술 후 ${d}일째`};
+const noSurg=()=>S.user&&S.user.status==='none';
+const dxLabel=()=>noSurg()?'반월상 연골판 손상 (수술 안 함)':'반월상 연골판 부분 절제술';
+const dayLabel=()=>{if(noSurg()){const f=S.stageLog[0]?.d||dkey(),n=Math.round((new Date(dkey())-new Date(f))/864e5)+1;return `수술 없이 재활 ${n}일째`}const d=days();return d<0?`수술까지 D-${-d}`:d===0?'수술 당일':`수술 후 ${d}일째`};
 const days=()=>{const t=new Date();return Math.floor((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Date(S.user.surg+'T00:00'))/864e5)};
 
 let cur='',tt,setupDraft={},chartKey='flex',postPain=null;
@@ -442,7 +444,7 @@ const stageSince=()=>{const l=[...S.stageLog].reverse().find(x=>x.stage===S.stag
 const weekOk=()=>{const l=S.meas[S.meas.length-1];return l&&Math.round((new Date(dkey())-new Date(l.d))/864e5)<7};
 const stageCard=()=>{const st=STAGES[S.stage];return `<div class="stagecard"><div class="lbl">STAGE 0${S.stage} · ${st.ref}</div><div class="nm">${st.name}</div><div class="ds">${st.desc}</div><div class="bar">${[0,1,2,3].map(i=>`<i class="${i<=S.stage?'on':''}"></i>`).join('')}</div></div>${S.stage===0?surgeryPrompt():''}`};
 const kitCard=()=>{const k=KITS[S.stage];if(!k||S.graduated)return '';const [nm,tl]=k;
- let nx='';if(S.stage===0)nx=`<div class="memo" style="margin-top:10px"><b>수술 후에는 「한마디」로 바꿔요</b>${kitBuy(1)}</div>`;
+ let nx='';if(S.stage===0&&!noSurg())nx=`<div class="memo" style="margin-top:10px"><b>수술 후에는 「한마디」로 바꿔요</b>${kitBuy(1)}</div>`;
  else if(S.stage<3&&!S.locked){const n=KITS[S.stage+1],m=[...S.meas].reverse().find(x=>x.stage===S.stage);
   const c=m?UP[S.stage+1](m):null,ready=S.pending&&S.pending.to===S.stage+1,two=c?c.rows.filter(x=>x[2]==='3개 중 2개'):[],miss=c?c.rows.filter(x=>!x[1]&&x[2]!=='3개 중 2개').length+(two.length?Math.max(0,2-two.filter(x=>x[1]).length):0):0,near=c&&!c.ok&&miss===1;
   if(ready||near)nx=`<div class="memo" style="margin-top:10px"><b class="wa">📦 다음 키트 「${n[0]}」${ready?'가 있어야 다음 단계를 시작할 수 있어요':'를 미리 준비하세요'}</b><br><span class="k">${ready?'':'다음 단계 기준이 거의 다 찼어요. 배송 기간에 운동이 끊기지 않게 미리 준비해요.'}</span>${kitBuy(S.stage+1)}</div>`}
@@ -455,7 +457,7 @@ const dayCard=()=>{if(S.graduated||S.locked)return '';const n=weekN();
  if(!sel||dowOpen)return `<div class="c" style="border:2px solid var(--acc)"><h3>📅 운동할 요일을 골라 주세요 <small class="k">주 ${rng}</small></h3><span class="k">${S.stage===2?'고른 요일에 근력 운동을 해요. 1단계 가동성 운동은 매일 해요. ':'근력이 붙으려면 운동 사이에 쉬는 날이 필요해요. '}하루씩 띄워서 고르는 걸 추천해요 (예: 월·수·금).</span>${chips('dowPick',DOWO.map(i=>DOW[i]),(sel||[]).map(i=>DOW[i]))}<button class="btn" id="dowSave" style="margin-top:10px">요일 저장</button></div>`;
  const td=new Date().getDay(),on=sel.includes(td),nx=[1,2,3,4,5,6,7].map(k=>(td+k)%7).find(d=>sel.includes(d));
  return `<div class="c"><h3>📅 ${sel.map(i=>DOW[i]).join('·')} · 이번 주 <span class="${n>=lo?'ok':''}">${n}회</span> <small class="k">목표 주 ${rng}</small></h3><span class="k">${on?'오늘은 운동하는 날이에요.':`오늘은 쉬는 날이에요. 다음 운동은 ${DOW[nx]}요일이에요.${S.stage===2?' 1단계 가동성 운동은 오늘도 해요.':''}`}${n>=lo?' 이번 주 목표를 채웠어요 👍':''}</span><br><button class="btn ghost" id="dowEdit" style="margin-top:8px">요일 바꾸기</button></div>`};
-const surgeryPrompt=()=>days()>=0?`<div class="c" style="border:2px solid var(--acc)"><h3>수술을 받으셨나요?</h3><span class="k">실제 수술 날짜를 입력하면 1단계 「가동성 회복」이 열려요.</span><button class="btn" data-go="confirm">수술 날짜 입력</button></div>`:'';
+const surgeryPrompt=()=>!noSurg()&&days()>=0?`<div class="c" style="border:2px solid var(--acc)"><h3>수술을 받으셨나요?</h3><span class="k">실제 수술 날짜를 입력하면 1단계 「가동성 회복」이 열려요.</span><button class="btn" data-go="confirm">수술 날짜 입력</button></div>`:'';
 const pendingCard=()=>S.pending?`<div class="c" style="border:2px solid var(--g)"><h3 class="ok">🎯 ${S.pending.to==='grad'?'졸업 기준을 통과했어요':`${S.pending.to}단계로 넘어갈 수 있어요`}</h3><span class="k">${short(S.pending.d)} 측정에서 기준을 모두 통과했어요. ${S.pending.to==='grad'?'졸업하면 운동 복귀 안내가 열려요.':'준비됐다면 다음 단계를 시작하세요. 아직 불안하면 지금 단계를 더 해도 괜찮아요.'}</span><button class="btn" id="advance">${S.pending.to==='grad'?'프로그램 졸업하기':`${S.pending.to}단계 「${STAGES[S.pending.to].name}」 시작하기`}</button></div>`:'';
 const chips=(id,list,sel=[])=>`<div class="chips" id="${id}">${list.map(x=>`<button type="button" data-v="${x}" class="${sel.includes(x)?'on':''}">${x}</button>`).join('')}</div>`;
 
@@ -468,12 +470,12 @@ intro:()=>`<div class="intro"><div class="ilogo">m.</div><div class="iname">ma·
 setup:()=>{const u=S.user||{},d=setupDraft,rv=d.restrict??(u.restrict==null?'':(u.restrict?'1':'0')),st=d.status??u.status,start=d.start??1;
  return `<p class="sec">00 — START</p><h1>시작 설정</h1><p class="lead">처음 한 번만 입력해요. 마디는 <b>반월상 연골판 부분 절제술</b> 전후 환자를 위한 앱이에요. 수술 중 봉합술로 바뀌었다면 의료진의 재활 지시를 따르세요.</p>
  <label class="f"><span>연령대</span><select id="age"><option value="">선택하세요</option>${AGES.map(a=>`<option ${a===(d.age??u.age)?'selected':''}>${a}</option>`).join('')}</select></label>
- <div class="f"><span>수술한 무릎</span><div class="seg" id="knee">${['왼쪽','오른쪽'].map(k=>`<button type="button" data-v="${k}" class="${k===(d.knee??u.knee)?'on':''}">${k}</button>`).join('')}</div></div>
- <div class="f"><span>지금 상태</span><div class="seg" id="status">${[['수술 예정','pre'],['수술 받음','post']].map(([t,v])=>`<button type="button" data-v="${v}" class="${v===st?'on':''}">${t}</button>`).join('')}</div></div>
- ${S.user?'':`<div class="f" id="startWrap" style="display:${st==='post'?'block':'none'}"><span>시작 단계 <small class="k">지금 무릎 상태에 맞는 단계</small></span>
- <div class="opts" id="start">${STARTS.map(([s,c])=>`<button type="button" data-v="${s}" class="${s===start?'on':''}"><b>${s}단계 · ${STAGES[s].name}</b><span>${c}</span></button>`).join('')}</div>
- <p class="k" style="margin:6px 0 0">잘 모르면 1단계. 의료진이 정한 단계가 있으면 그 단계로.</p></div>`}
- <label class="f"><span>수술 날짜 <small class="k">(예정이면 예정일)</small></span><input type="date" id="surg" value="${esc(d.surg??u.surg??'')}"></label>
+ <div class="f"><span>수술한(다친) 무릎</span><div class="seg" id="knee">${['왼쪽','오른쪽'].map(k=>`<button type="button" data-v="${k}" class="${k===(d.knee??u.knee)?'on':''}">${k}</button>`).join('')}</div></div>
+ <div class="f"><span>지금 상태</span><div class="seg" id="status">${[['수술 예정','pre'],['수술 받음','post'],['수술 안 함','none']].map(([t,v])=>`<button type="button" data-v="${v}" class="${v===st?'on':''}">${t}</button>`).join('')}</div></div>
+ ${S.user?'':`<div class="f" id="startWrap" style="display:${st==='post'||st==='none'?'block':'none'}"><span>시작 단계 <small class="k">지금 무릎 상태에 맞는 단계</small></span>
+ <div class="opts" id="start">${[[0,'수술 없이 허벅지·엉덩이 근력과 한 발 균형을 키워요 (붓기·통증이 거의 없을 때)'],...STARTS].map(([s,c])=>`<button type="button" data-v="${s}" class="${s===start?'on':''}${s===0?' s0':''}" style="${s===0&&st!=='none'?'display:none':''}"><b>${s}단계 · ${STAGES[s].name}</b><span>${c}</span></button>`).join('')}</div>
+ <p class="k" style="margin:6px 0 0">잘 모르면 1단계. 의료진이 정한 단계가 있으면 그 단계로. 수술 안 함이면 붓기·통증이 크면 1단계, 일상생활이 편하면 0단계나 2단계부터.</p></div>`}
+ <label class="f" id="surgWrap" style="display:${st==='none'?'none':'block'}"><span>수술 날짜 <small class="k">(예정이면 예정일)</small></span><input type="date" id="surg" value="${esc(d.surg??u.surg??'')}"></label>
  <div class="f"><span>의료진 운동 제한</span><div class="seg" id="restrict">${[['없음','0'],['있음','1']].map(([t,v])=>`<button type="button" data-v="${v}" class="${v===rv?'on':''}">${t}</button>`).join('')}</div></div>
  <label class="f" id="memoWrap" style="display:${rv==='1'?'block':'none'}"><span>제한 내용 메모</span><textarea id="memo" rows="2" placeholder="예: 2주간 목발 사용, 4주간 쪼그려 앉기 금지">${esc(d.memo??u.memo??'')}</textarea></label>
  <div class="c"><label class="chk" style="padding:0"><input type="checkbox" id="agree" ${u.agree?'checked':''}><span><b>이 앱은 의료적 진단·치료를 대신하지 않습니다.</b><br><span class="k">의료진의 지시가 앱 안내보다 우선합니다. 다음 단계는 측정 기준을 통과하면 열립니다.</span></span></label></div>
@@ -521,7 +523,7 @@ confirm:()=>`<p class="sec">00 → 01</p><h1>수술 날짜 입력</h1><p class="
  <label class="f"><span>실제 수술 날짜</span><input type="date" id="cSurg" max="${dkey()}" value="${esc(S.user.surg<=dkey()?S.user.surg:dkey())}"></label>
  <div id="cMsg"></div><button class="btn" id="confirmGo">1단계 시작</button>`,
 profile:()=>{const u=S.user;return `<p class="sec">MY</p><h1>내 정보</h1>
- <div class="c"><div class="row"><span class="k">사용자 ID</span><span>${esc(u.id)}</span></div><div class="row"><span class="k">연령대</span><span>${esc(u.age)}</span></div><div class="row"><span class="k">수술</span><span>${esc(u.knee)} 무릎 · 부분 절제술${u.status==='pre'?' (예정)':''}</span></div><div class="row"><span class="k">수술 날짜</span><span>${esc(u.surg)} · ${dayLabel()}</span></div><div class="row"><span class="k">현재 단계</span><span>${S.stage}단계 · ${STAGES[S.stage].name}${S.graduated?' · 졸업':''}</span></div><div class="row"><span class="k">의료진 운동 제한</span><span>${u.restrict?'있음':'없음'}</span></div></div>
+ <div class="c"><div class="row"><span class="k">사용자 ID</span><span>${esc(u.id)}</span></div><div class="row"><span class="k">연령대</span><span>${esc(u.age)}</span></div><div class="row"><span class="k">수술</span><span>${esc(u.knee)} 무릎 · ${u.status==='none'?'손상 (수술 안 함)':'부분 절제술'}${u.status==='pre'?' (예정)':''}</span></div><div class="row"><span class="k">수술 날짜</span><span>${esc(u.surg)} · ${dayLabel()}</span></div><div class="row"><span class="k">현재 단계</span><span>${S.stage}단계 · ${STAGES[S.stage].name}${S.graduated?' · 졸업':''}</span></div><div class="row"><span class="k">의료진 운동 제한</span><span>${u.restrict?'있음':'없음'}</span></div></div>
  <div class="c"><h3>단계 변경 기록</h3>${S.stageLog.map(l=>`<div class="row"><span>${short(l.d)}</span><span>${l.stage==='grad'?'프로그램 졸업':`${l.stage}단계 시작`}${l.by?' · '+l.by:''}</span></div>`).join('')}</div>
  <button class="btn ghost" data-go="setup">설정 수정</button>
  <button class="btn ghost" id="demo">예시 데이터 불러오기 (발표용)</button>
@@ -552,7 +554,7 @@ function reportView(){const all=S.meas,post=all.filter(m=>m.stage>=1),pre=all.fi
  const metrics=[['flex','굽힘'],['pain','걸을 때 통증'],['painStair','계단 통증'],['girth','둘레 차'],['chair','의자 일어서기'],['balance','한 발 서기']].filter(([k])=>S.meas.filter(m=>m[k]!=null).length>1);
  if(!metrics.some(([k])=>k===chartKey))chartKey=metrics[0]?.[0]||'flex';
  return head+`${pendingCard()}
- <dl class="meta"><dt>대상</dt><dd>${esc(S.user.knee)} 무릎 · 반월상 연골판 부분 절제술</dd><dt>경과</dt><dd>${dayLabel()}</dd><dt>단계</dt><dd>${S.stage}단계 · ${STAGES[S.stage].name}${S.graduated?' (졸업)':''}</dd><dt>측정</dt><dd>${short(ms[0].d)} – ${short(ms[ms.length-1].d)} · ${ms.length}회${base?` · 수술 전 기준 ${short(base.d)}`:''}</dd></dl>
+ <dl class="meta"><dt>대상</dt><dd>${esc(S.user.knee)} 무릎 · ${dxLabel()}</dd><dt>경과</dt><dd>${dayLabel()}</dd><dt>단계</dt><dd>${S.stage}단계 · ${STAGES[S.stage].name}${S.graduated?' (졸업)':''}</dd><dt>측정</dt><dd>${short(ms[0].d)} – ${short(ms[ms.length-1].d)} · ${ms.length}회${base?` · 수술 전 기준 ${short(base.d)}`:''}</dd></dl>
  <div class="kpi"><div><small>굽힘</small><b>${L('flex')??'—'}°</b><small>${lsiF?`반대쪽의 ${lsiF}%`:'반대쪽 기록 없음'}</small></div><div><small>걸을 때 통증</small><b>${L('pain')??'—'}<span class="k">/10</span></b><small>첫 측정 ${firstOf(ms,'pain')??'—'}</small></div><div><small>한 발 서기 대칭</small><b class="${lsiB==null?'':lsiB>=80?'ok':'wa'}">${lsiB!=null?lsiB+'%':'—'}</b><small>기준 80%</small></div></div>
  ${SECT.map(([t,u,rows],i)=>{const tb=tbl(rows,ms,base);if(!tb)return '';return `<div class="sh"><span>0${i+1}</span><b>${t}</b><small>${u}</small></div>${tb}${t==='통증'&&lastP?`<div class="tags"><span class="k" style="background:none;padding:3px 0">${short(lastP.d)} 양상</span>${(lastP.ptype||[]).map(x=>`<span>${x}</span>`).join('')}${(lastP.ploc||[]).map(x=>`<span class="loc">${x}</span>`).join('')}</div>`:''}`}).join('')}
  ${metrics.length?`<div class="sh"><span>05</span><b>추이</b><small>${base?'수술 전 포함':''}</small></div><div class="chart"><div class="lg" id="lg">${metrics.map(([k,n])=>`<button data-ch="${k}" class="${k===chartKey?'on':''}">${n}</button>`).join('')}</div><div id="bigc">${bigChart(chartKey)}</div></div>`:''}
@@ -673,7 +675,7 @@ function finishMeasure(){const st=STAGES[S.stage],opt=st.opt||[],m={d:dkey(),t:D
  modal(`<h2>${head}</h2>${wasLocked?'<p class="ok">위험 신호가 없어 운동 잠금이 풀렸어요.</p>':''}${body}${S.pending&&S.stage>0?`<button class="btn" id="advance2">${S.pending.to==='grad'?'프로그램 졸업하기':`${S.pending.to}단계 시작하기`}</button><button class="btn ghost" id="mClose">지금 단계 계속하기</button>`:'<button class="btn" id="mClose">오늘 운동 보기</button>'}`)}
 
 function reportText(){const ms=S.meas,v=(m,k,u='')=>m[k]!=null?`${m[k]}${u}`:null;
- return `[마디 회복 리포트] ${dkey()}\n${S.user.knee} 무릎 반월상 연골판 부분 절제술 · ${dayLabel()} · ${S.stage}단계 ${STAGES[S.stage].name}${S.pending?` (${S.pending.to==='grad'?'졸업':S.pending.to+'단계'} 기준 통과, 승인 요청)`:''}\n${commentary(ms.filter(m=>m.stage>=1).length?ms.filter(m=>m.stage>=1):ms)}\n\n측정 기록:\n${ms.map(m=>[`${short(m.d)}${m.stage===0?' (수술 전)':''}`,
+ return `[마디 회복 리포트] ${dkey()}\n${S.user.knee} 무릎 ${dxLabel()} · ${dayLabel()} · ${S.stage}단계 ${STAGES[S.stage].name}${S.pending?` (${S.pending.to==='grad'?'졸업':S.pending.to+'단계'} 기준 통과, 승인 요청)`:''}\n${commentary(ms.filter(m=>m.stage>=1).length?ms.filter(m=>m.stage>=1):ms)}\n\n측정 기록:\n${ms.map(m=>[`${short(m.d)}${m.stage===0?' (수술 전)':''}`,
   `통증 걷기 ${m.pain}/굽힘 ${m.painFlex??'-'}/펴기 ${m.painExt??'-'}/계단 ${m.painStair??'-'}/휴식 ${m.painRest??'-'}${m.ptype?.length?' ('+m.ptype.join(',')+(m.ploc?.length?' · '+m.ploc.join(','):'')+')':''}`,
   v(m,'flex','°')&&'굽힘 '+v(m,'flex','°')+(m.flexBy?`(${m.flexBy==='photo'?'사진':'기울기'})`:''),v(m,'flexOther','°')&&'반대쪽 '+v(m,'flexOther','°'),v(m,'ext','°')&&'펴기 결손 '+v(m,'ext','°'),v(m,'slr','회')&&'SLR '+v(m,'slr','회'),
   m.sw!=null&&'붓기 '+SWELL[m.sw],v(m,'girth','cm')&&'둘레 차 '+v(m,'girth','cm'),m.gait!=null&&'보행 '+(m.gait?'정상':'비정상'),v(m,'chair','회')&&'일어서기 '+v(m,'chair','회'),
@@ -690,7 +692,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(t.closest('.opts')){t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));return}
  if(t.dataset.am){if(t.dataset.ang)angTarget=t.dataset.ang;angleSheet(t.dataset.am);return}
  if(t.closest('#tmode')){talkMode=t.dataset.v;render('talk');return}
- if(t.closest('.seg')){t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));if(t.closest('#status')&&$('#startWrap'))$('#startWrap').style.display=t.dataset.v==='post'?'block':'none';if(t.closest('#restrict'))$('#memoWrap').style.display=t.dataset.v==='1'?'block':'none';return}
+ if(t.closest('.seg')){t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));if(t.closest('#status')){const v=t.dataset.v;if($('#startWrap')){$('#startWrap').style.display=v==='post'||v==='none'?'block':'none';const z=$('#start .s0');if(z){z.style.display=v==='none'?'':'none';if(v!=='none'&&z.classList.contains('on')){z.classList.remove('on')}}}$('#surgWrap').style.display=v==='none'?'none':'block'}if(t.closest('#restrict'))$('#memoWrap').style.display=t.dataset.v==='1'?'block':'none';return}
  if(t.closest('#pp')){postPain=+t.dataset.v;t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));$('#ppMsg').innerHTML=postPain<=5?'<b class="ok">0~5점</b> 괜찮아요.':'<b class="no">5점 초과</b> 다음 번엔 강도를 낮춰요. 내일 아침 통증·붓기를 확인하세요.';return}
  if(t.dataset.ck){const id=t.dataset.ck,d=exD(),ix=S.exLog.findIndex(l=>l.d===d&&l.stage===S.stage&&l.id===id);
   if(ix>=0)S.exLog.splice(ix,1);else S.exLog.push({d,stage:S.stage,id,done:true});save();const y=$('#scr').scrollTop;render('ex');$('#scr').scrollTop=y;return}
@@ -703,15 +705,15 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  case 'tPost':{const v=$('#tBody').value.trim(),n=($('#tNick').value.trim()||nick()).slice(0,12);if(!v){toast('내용을 써 주세요');return}
   S.nick=n;save();t.disabled=true;const ok=await talkWrite(talkMode==='qna'?'qna':'talk',{nick:n,stage:S.stage,body:v.slice(0,1000),...(talkMode==='qna'?{ex:$('#qEx').value}:{})});t.disabled=false;
   if(ok){$('#tBody').value='';talkEx='';toast(talkMode==='qna'?'질문을 올렸어요. 학생이 답하면 여기에 보여요':'글을 올렸어요')}return}
- case 'setupGo':{const status=$('#status .on')?.dataset.v,age=$('#age').value,knee=$('#knee .on')?.dataset.v,surg=$('#surg').value,r=$('#restrict .on')?.dataset.v,memo=$('#memo').value.trim(),agree=$('#agree').checked,start=+($('#start .on')?.dataset.v||1);
+ case 'setupGo':{const status=$('#status .on')?.dataset.v,age=$('#age').value,knee=$('#knee .on')?.dataset.v,surg=$('#surg').value,r=$('#restrict .on')?.dataset.v,memo=$('#memo').value.trim(),agree=$('#agree').checked,start=+($('#start .on')?.dataset.v??1);
   setupDraft={status,age,knee,surg,restrict:r,memo,start};
-  const miss=!age?'연령대':!knee?'수술한 무릎':!status?'지금 상태':!surg?'수술 날짜':r==null?'의료진 운동 제한':'';
+  const miss=!age?'연령대':!knee?'수술한(다친) 무릎':!status?'지금 상태':!surg&&status!=='none'?'수술 날짜':r==null?'의료진 운동 제한':'';
   if(miss){$('#setupMsg').textContent=miss+'을(를) 입력해 주세요.';return}
   if(status==='post'&&surg>dkey()){$('#setupMsg').textContent='수술 받은 날짜가 오늘 이후예요. 날짜나 상태를 확인해 주세요.';return}
   if(status==='pre'&&surg<dkey()){$('#setupMsg').textContent='예정일이 이미 지났어요. 수술을 받았다면 "수술 받음"을 골라 주세요.';return}
   if(status==='post'&&!S.user){const dd=Math.round((new Date(dkey())-new Date(surg))/864e5),min=STARTS.find(x=>x[0]===start)[2];if(dd<min){$('#setupMsg').textContent=`${start}단계는 수술 후 ${min/7}주 이후부터 고를 수 있어요. 1단계부터 시작하세요.`;return}}
   if(!agree){$('#setupMsg').textContent='안내를 확인하고 체크해 주세요.';return}
-  const first=!S.user;S.user={id:S.user?.id||uid(),status:S.user?.status==='post'?'post':status,age,knee,surg,restrict:r==='1',memo:r==='1'?memo:'',agree:true};
+  const first=!S.user;S.user={id:S.user?.id||uid(),status:S.user?.status==='post'?'post':status,age,knee,surg:status==='none'?'':surg,restrict:r==='1',memo:r==='1'?memo:'',agree:true};
   if(first){S.stage=status==='pre'?0:start;S.stageLog=[{d:dkey(),stage:S.stage,...(S.stage>1?{by:'시작 단계 선택'}:{})}]}save();setupDraft={};toast(first?'준비 완료! 이번 주 무릎 상태부터 측정해요':'저장했어요');render(first?'meas':'profile');return}
  case 'measGo':finishMeasure();return;
  case 'confirmGo':{const d=$('#cSurg').value;
