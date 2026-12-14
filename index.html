@@ -222,7 +222,7 @@ const STAGES={
       ['d-slide','↔️','힐 슬라이드','10회×2','슬라이딩 디스크','—','미리 연습','힐 슬라이드 운동']],
   note:'수술 전에 양쪽 다리를 측정해 두면 수술 후 회복 기준이 돼요. 무릎이 걸리거나 잠기면 프리햅을 하지 말고 의료진과 상담하세요.'},
  1:{name:'가동성 회복',ref:'약 0~2주',freq:'매일',desc:'붓기를 빼고, 무릎을 완전히 펴고, 허벅지 힘을 다시 써서 목발 없이 걸어요.',
-  tests:['pain','flex','ext','slr','sw'],catNote:{'붓기 관리':'하루 3회','가동성':'하루 2회','근력':'하루 1회'},
+  tests:['pain','flex','flexOther','ext','slr','sw'],opt:['flexOther'],catNote:{'붓기 관리':'하루 3회','가동성':'하루 2회','근력':'하루 1회'},
   ex:[['ice','🧊','냉찜질 + 다리 올리기 → 발목 펌프','15분 → 20회','냉찜질팩 · 베개','피부에 직접 대지 않기','붓기 관리','무릎 냉찜질 발목 펌프'],
       ['patella','🫳','무릎뼈 움직이기 (위아래·좌우)','방향별 10회','없음','상처 누르지 않기','가동성','슬개골 가동술'],
       ['heel-prop','🦶','힐 프롭 (뒤꿈치 받치고 무릎 펴기)','5분','말아둔 수건','—','가동성','힐 프롭 무릎 신전'],
@@ -266,7 +266,7 @@ const RTS={cond:'한 다리 스쿼트 60° 바른 자세 10회 → 병원 근력
  ex:['줄넘기 2분×3 → 수술 다리 hop 줄넘기 1분×2','스케이팅 10회×3 → 림핑 크로스 3바퀴×3','3단계 운동 후 [빠르게 걷기 7분 → 가벼운 달리기 3분]×2']};
 
 /* 시작 단계 고르기 기준 */
-const STARTS=[[1,'아직 다 안 펴지거나, 무릎 편 채 다리 들기(SLR)가 어려워요',0],[2,'다 펴지고 SLR 10회 가능 · 굽힘 115° 이상',7],[3,'굽힘 125° 이상 · 붓기 없음 · 목발 없이 정상 보행',28]];
+const STARTS=[[1,'아직 다 안 펴지거나, 무릎 편 채 다리 들기(SLR)가 어려워요',0],[2,'다 펴지고 SLR 10회 가능 · 굽힘 115° 이상 (또는 반대쪽 무릎보다 10° 이내)',7],[3,'굽힘 125° 이상 (또는 반대쪽 무릎만큼) · 붓기 없음 · 목발 없이 정상 보행',28]];
 const REFD={1:14,2:42,3:56};
 /* 운동 요일: 횟수는 프로그램대로 고정 [최소, 최대], 요일만 사용자가 고름. 1단계는 매일 */
 const DOW=['일','월','화','수','목','금','토'],DOWO=[1,2,3,4,5,6,0],WK={0:[2,3],2:[3,3],3:[3,3]};
@@ -281,11 +281,11 @@ const SWELL=['없음','약간','보통','심함'];
 /* 다음 단계 관문 (프로그램 문서) */
 const lastVal=(k,list=S.meas)=>{for(let i=list.length-1;i>=0;i--)if(list[i][k]!=null)return list[i][k]};
 const UP={
- 2:m=>{const req=[['완전히 펴짐 (펴기 0°)',m.ext!=null&&m.ext<=0],['무릎 안 굽히고 SLR 10회',(m.slr??0)>=10]],
-  opt=[['굽힘 115° 이상',m.flex>=115],['걸을 때 통증 4점 이하',m.pain<=4],['붓기 약간 이하',m.sw!=null&&m.sw<=1]],n=opt.filter(x=>x[1]).length;
+ 2:m=>{const other=m.flexOther??lastVal('flexOther'),req=[['완전히 펴짐 (펴기 0°)',m.ext!=null&&m.ext<=0],['무릎 안 굽히고 SLR 10회',(m.slr??0)>=10]],
+  opt=[[`굽힘 115° 이상${other!=null?` 또는 반대쪽(${other}°)보다 10° 이내`:' (반대쪽 무릎을 재면 반대쪽 기준으로도 봐요)'}`,m.flex>=115||(other!=null&&m.flex>=other-10)],['걸을 때 통증 4점 이하',m.pain<=4],['붓기 약간 이하',m.sw!=null&&m.sw<=1]],n=opt.filter(x=>x[1]).length;
   return {ok:req.every(x=>x[1])&&n>=2,rows:[...req.map(x=>[...x,'필수']),...opt.map(x=>[...x,'3개 중 2개'])]}},
  3:m=>{const other=m.flexOther??lastVal('flexOther'),bo=m.balanceOther;
-  const rows=[[`굽힘 125° 이상${other?` 또는 반대쪽(${other}°)과 같음`:''}`,m.flex>=125||(other!=null&&m.flex>=other)],['붓기 없음 (둘레 차 1cm 이내)',m.girth!=null&&m.girth<=1],
+  const rows=[[`굽힘 125° 이상${other!=null?` 또는 반대쪽(${other}°)만큼`:' (반대쪽 무릎을 재면 반대쪽 기준으로도 봐요)'}`,m.flex>=125||(other!=null&&m.flex>=other)],['붓기 없음 (둘레 차 1cm 이내)',m.girth!=null&&m.girth<=1],
    ['걸을 때 통증 2점 이하',m.pain<=2],['목발 없이 정상 보행',m.gait===1],['외발서기 반대쪽의 80% 이상',bo>0&&m.balance>=bo*.8]];
   return {ok:rows.every(x=>x[1]),rows:rows.map(x=>[...x,'모두'])}}
 };
@@ -302,7 +302,7 @@ const TESTS={
   svg:'<svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="3"><circle cx="36" cy="36" r="26"/><circle cx="27" cy="31" r="2" fill="currentColor"/><circle cx="45" cy="31" r="2" fill="currentColor"/><path d="M26 47c6-5 14-5 20 0"/></svg>'},
  flex:{name:'무릎 굽힘 각도',sub:'수술한 다리',unit:'°',g:'누워서 뒤꿈치를 엉덩이 쪽으로 최대한 미끄러뜨린 자세에서 잽니다. 각도계로 재거나, [기울기로 재기](폰을 허벅지·정강이에 올려 센서로) 또는 [사진으로 재기](옆모습 사진에 엉덩이·무릎·발목 세 점)를 쓸 수 있어요.',
   svg:'<svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M8 60h56"/><path d="M12 56 36 24 58 56"/><circle cx="36" cy="24" r="4" fill="currentColor"/><path d="M28 34a12 12 0 0 0 16 0" stroke-dasharray="3 3"/></svg>'},
- flexOther:{name:'반대쪽 굽힘 각도',sub:'수술하지 않은 다리',unit:'°',g:'수술하지 않은 다리를 같은 방법으로 잽니다. 2단계에서는 선택이에요(굽힘 기준을 반대쪽과 비교할 때 사용).',
+ flexOther:{name:'반대쪽 굽힘 각도',sub:'수술하지 않은 다리',unit:'°',g:'수술하지 않은 다리를 같은 방법으로 잽니다. 1·2단계에서는 선택이지만, 재 두면 나이·체형에 맞게 반대쪽 무릎을 기준으로 단계를 판단해요. 수술한 무릎이 기준(115°·125°)에 못 미치면 꼭 재 주세요.',
   svg:'<svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M8 60h56"/><path d="M12 56 36 24 58 56"/><circle cx="36" cy="24" r="4" fill="currentColor"/></svg>'},
  ext:{name:'펴기 각도',sub:'다 펴지지 않는 각도',unit:'°',g:'누워서 무릎을 최대한 폈을 때 끝까지 펴지지 않고 남는 각도입니다. 무릎 뒤에 손바닥이 들어가지 않을 만큼 바닥에 붙으면 0°로 입력하세요. [기울기]·[사진]으로도 잴 수 있어요.',
   svg:'<svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 56h60"/><path d="M10 50h52"/><circle cx="36" cy="50" r="4" fill="currentColor"/><path d="M60 44v12"/></svg>'},
