@@ -82,6 +82,7 @@ details summary::before{content:'ⓘ ';}
 .ck.on{background:var(--g);border-color:var(--g);color:#fff}
 .ck:disabled{cursor:not-allowed;opacity:.5}
 .cnt{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-weight:700}
+.exday input{width:100%;margin:6px 0 8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:var(--card)}
 .memo{border:1px dashed var(--y);border-radius:14px;padding:12px;font-size:14px;margin:0 0 14px}
 .kitl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.kitl button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;min-height:38px;font-size:14px;cursor:pointer;color:inherit}.kitl button.x{background:transparent;color:var(--mute);border-style:dashed}.kitl small{font-size:11px}
 /* 리포트 */
@@ -272,6 +273,8 @@ const REFD={1:14,2:42,3:56};
 /* 운동 요일: 횟수는 프로그램대로 고정 [최소, 최대], 요일만 사용자가 고름. 1단계는 매일 */
 const DOW=['일','월','화','수','목','금','토'],DOWO=[1,2,3,4,5,6,0],WK={0:[2,3],2:[3,3],3:[3,3]};
 let dowOpen=false;
+/* 운동한 날짜: null이면 오늘. 지난 날 운동도 기록할 수 있게 */
+let exDay=null;const exD=()=>exDay||dkey();const mdLabel=d=>`${+d.slice(5,7)}/${+d.slice(8,10)}`;
 /* 소도구 원가(원) · 단계별 키트: [이름, 구성(그 단계부터 시작해도 쓸 수 있는 단독 구성), 판매가] */
 const TOOL={'마사지볼':2000,'롱밴드':5880,'미니 루프밴드':5381,'슬라이딩 디스크':5150,'관절각도기':7401,'줄자':1000,'냉찜질팩':7430,'모래주머니 1kg':8500,'도어앵커':4900,'밸런스 쿠션':7788,'롱밴드 (강)':9820,'모래주머니 2kg':5000};
 const KITS={0:['첫마디',['마사지볼','롱밴드','미니 루프밴드','슬라이딩 디스크','관절각도기','줄자'],39900],
@@ -495,7 +498,7 @@ meas:()=>{const st=STAGES[S.stage],last=S.meas[S.meas.length-1],opt=st.opt||[];
  <p class="k" style="margin:4px 0 0">통증이 7점 이상이거나 지난 측정보다 3점 이상 늘면 자동으로 위험 신호로 기록돼요.</p></div>
  <p class="k no" id="measMsg"></p>
  <button class="btn" id="measGo">측정 완료 및 단계 확인 →</button>`},
-ex:()=>{const st=STAGES[S.stage],today=dkey(),done=new Set(S.exLog.filter(l=>l.d===today&&l.stage===S.stage).map(l=>l.id)),
+ex:()=>{const st=STAGES[S.stage],today=exD(),past=today!==dkey(),saved=S.sessions.some(x=>x.d===today),done=new Set(S.exLog.filter(l=>l.d===today&&l.stage===S.stage).map(l=>l.id)),
  n=st.ex.filter(e=>done.has(e[0])).length,need=!weekOk(),dis=S.locked||need,over=S.stage>=1&&!S.graduated&&!S.pending&&stageSince()>REFD[S.stage];
  const exRow=e=>{const [id,ic,nm,dose,tool,warn,,q]=e,v=VIDEOS[id];return `<div class="ex"><div class="exi">${ic}</div><div class="exb"><b>${nm}</b><span class="k">${dose} · <span class="tool">${tool}</span>${warn!=='—'?`<br>⚠ ${warn}`:''}</span><br><a href="${v||'https://www.youtube.com/results?search_query='+encodeURIComponent(q)}" target="_blank" rel="noopener">▶ 영상 보기${v?'':' <small>(촬영 전 임시 검색)</small>'}</a> <button class="ask" data-ask="${id}">💬 질문</button></div><button class="ck ${done.has(id)?'on':''}" data-ck="${id}" aria-label="${nm} 완료" ${dis?'disabled':''}>✓</button></div>`};
  return `<p class="sec">02 — REHABILITATION</p><h1>오늘의 재활운동</h1>${stageCard()}${kitCard()}${dayCard()}
@@ -506,7 +509,8 @@ ex:()=>{const st=STAGES[S.stage],today=dkey(),done=new Set(S.exLog.filter(l=>l.d
  ${S.graduated?`<div class="c" style="border:2px solid var(--g)"><h3 class="ok">🎓 프로그램 졸업 · 운동 복귀는 병원 확인 후</h3><span class="k">조건: ${RTS.cond}</span>${RTS.ex.map((x,i)=>`<div class="row"><span>${i+1}. ${x}</span></div>`).join('')}</div>`:''}
  ${S.user.restrict?`<div class="memo"><b class="wa">의료진 운동 제한</b><br>${esc(S.user.memo||'메모 없음')}<br><span class="k">제한 내용과 겹치는 운동은 하지 마세요. 의료진 지시가 우선입니다.</span></div>`:''}
  <div class="c"><h3>통증 규칙</h3><span class="k"><b class="ok">0~5점은 괜찮아요.</b> 운동 중이나 다음 날 아침 <b class="no">5점을 넘거나 붓기가 늘면</b> 다음 번 강도를 낮춰요. 마지막 세트에서 <b>2회 이상 더 되면</b> 한 단계 강하게(+2 규칙).</span></div>
- <h3 style="font-size:16px;margin:18px 0 0">오늘의 운동 <small class="k">${st.freq} · 이완 → 근력 → 균형 순서</small></h3>
+ <div class="c exday"><h3>📅 운동한 날짜</h3><input type="date" id="exDate" value="${today}" max="${dkey()}"${S.user.surg&&S.user.status==='post'?` min="${S.user.surg}"`:''}><span class="k">${past?`<b class="wa">${mdLabel(today)}에 한 운동을 기록하고 있어요.</b> <button class="ask" id="exToday">오늘로</button>`:'지난 날 운동을 깜빡했다면 날짜를 바꿔서 기록하세요.'}${saved?`<br><b class="ok">${mdLabel(today)} 운동은 이미 기록돼 있어요.</b> 다시 저장하면 기록이 하나 더 생겨요.`:''}</span></div>
+ <h3 style="font-size:16px;margin:18px 0 0">${past?mdLabel(today)+' 운동':'오늘의 운동'} <small class="k">${st.freq} · 이완 → 근력 → 균형 순서</small></h3>
  ${CATS.filter(c=>st.ex.some(e=>e[6]===c)).map(c=>`<div class="cat"><span>${c}</span><span>${st.catNote?.[c]||''}</span></div>${st.ex.filter(e=>e[6]===c).map(exRow).join('')}`).join('')}
  <div class="cnt"><span>운동 수행 체크</span><span><span class="${n===st.ex.length?'ok':''}">${n}</span> / ${st.ex.length}</span></div>
  <button class="btn" id="exGo" ${n===st.ex.length&&!dis?'':'disabled'}>운동 완료 및 기록</button>${need?'':'<button class="btn ghost" data-go="meas">📏 측정 다시 하기</button>'}
@@ -676,7 +680,8 @@ function reportText(){const ms=S.meas,v=(m,k,u='')=>m[k]!=null?`${m[k]}${u}`:nul
   v(m,'balance','초')&&'한발서기 '+v(m,'balance','초')+(m.balanceOther!=null?'/'+m.balanceOther+'초':''),m.red&&m.red.length&&'⚠위험 신호'].filter(Boolean).join(' · ')).join('\n')}`}
 async function share(){const txt=reportText();try{if(navigator.share){await navigator.share({title:'마디 회복 리포트',text:txt});return}await navigator.clipboard.writeText(txt);toast('리포트를 복사했어요. 메신저에 붙여넣어 보내세요')}catch(err){if(err.name==='AbortError')return;try{await navigator.clipboard.writeText(txt);toast('리포트를 복사했어요. 메신저에 붙여넣어 보내세요')}catch(e){toast('공유하지 못했어요')}}}
 
-document.addEventListener('change',e=>{if(e.target.id==='phFile')phLoad(e.target.files[0])});
+document.addEventListener('change',e=>{if(e.target.id==='phFile')phLoad(e.target.files[0]);
+ if(e.target.id==='exDate'){const v=e.target.value;if(!v||v>dkey()){e.target.value=exD();return}exDay=v===dkey()?null:v;const y=$('#scr').scrollTop;render('ex');$('#scr').scrollTop=y}});
 document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.by)delete e.target.dataset.by;const p=PAINS.find(([k])=>k===e.target.id);if(p){const b=$('#'+p[0]+'V');b.textContent=e.target.value;b.style.color=nrsColor(+e.target.value)}});
 document.addEventListener('click',async e=>{const t=e.target.closest('button,[data-go]');if(!t)return;
  if(t.dataset.go){if(t.tagName==='A')return;render(t.dataset.go);return}
@@ -687,7 +692,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(t.closest('#tmode')){talkMode=t.dataset.v;render('talk');return}
  if(t.closest('.seg')){t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));if(t.closest('#status')&&$('#startWrap'))$('#startWrap').style.display=t.dataset.v==='post'?'block':'none';if(t.closest('#restrict'))$('#memoWrap').style.display=t.dataset.v==='1'?'block':'none';return}
  if(t.closest('#pp')){postPain=+t.dataset.v;t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));$('#ppMsg').innerHTML=postPain<=5?'<b class="ok">0~5점</b> 괜찮아요.':'<b class="no">5점 초과</b> 다음 번엔 강도를 낮춰요. 내일 아침 통증·붓기를 확인하세요.';return}
- if(t.dataset.ck){const id=t.dataset.ck,d=dkey(),ix=S.exLog.findIndex(l=>l.d===d&&l.stage===S.stage&&l.id===id);
+ if(t.dataset.ck){const id=t.dataset.ck,d=exD(),ix=S.exLog.findIndex(l=>l.d===d&&l.stage===S.stage&&l.id===id);
   if(ix>=0)S.exLog.splice(ix,1);else S.exLog.push({d,stage:S.stage,id,done:true});save();const y=$('#scr').scrollTop;render('ex');$('#scr').scrollTop=y;return}
  if(t.dataset.ch){chartKey=t.dataset.ch;$$('#lg button').forEach(b=>b.classList.toggle('on',b===t));$('#bigc').innerHTML=bigChart(chartKey);return}
  if(t.dataset.ask){const e=STAGES[S.stage].ex.find(x=>x[0]===t.dataset.ask);talkMode='qna';talkEx=e?e[2]:'';render('talk');return}
@@ -734,11 +739,12 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   if(v.length<lo||v.length>hi){toast(`요일을 ${lo===hi?lo:lo+'~'+hi}개 골라 주세요 (주 ${lo===hi?lo:lo+'~'+hi}회)`);return}
   S.days={...(S.days||{}),[S.stage]:v.sort((a,b)=>(a+6)%7-(b+6)%7)};dowOpen=false;save();render('ex');return}
  case 'dowEdit':dowOpen=true;render('ex');return;
- case 'exGo':postPain=null;modal(`<h2>수고했어요! 오늘 운동 기록</h2><p class="k" style="margin:0 0 6px">운동 직후 통증 (0~10)</p><div class="nrs" id="pp">${[...Array(11)].map((_,i)=>`<button data-v="${i}" style="background:${nrsColor(i)}">${i}</button>`).join('')}</div><p class="k" id="ppMsg"></p>
+ case 'exToday':exDay=null;render('ex');return;
+ case 'exGo':postPain=null;modal(`<h2>수고했어요! ${exDay?mdLabel(exDay):'오늘'} 운동 기록</h2><p class="k" style="margin:0 0 6px">운동 직후 통증 (0~10)</p><div class="nrs" id="pp">${[...Array(11)].map((_,i)=>`<button data-v="${i}" style="background:${nrsColor(i)}">${i}</button>`).join('')}</div><p class="k" id="ppMsg"></p>
   <label class="chk"><input type="checkbox" id="plus2"><span>마지막 세트에서 2회 이상 더 할 수 있었어요 (+2 규칙)</span></label><button class="btn" id="sessGo">저장하고 리포트 보기</button>`);return;
  case 'sessGo':{if(postPain===null){$('#ppMsg').textContent='통증 점수를 골라 주세요.';return}
-  const p2=$('#plus2').checked;const today=dkey(),ids=S.exLog.filter(l=>l.d===today&&l.stage===S.stage).map(l=>l.id);
-  S.sessions.push({d:today,stage:S.stage,pain:postPain,plus2:p2,ex:ids});S.exLog=S.exLog.filter(l=>!(l.d===today&&l.stage===S.stage));save();render('ex');
+  const p2=$('#plus2').checked;const today=exD(),ids=S.exLog.filter(l=>l.d===today&&l.stage===S.stage).map(l=>l.id);
+  S.sessions.push({d:today,stage:S.stage,pain:postPain,plus2:p2,ex:ids});S.sessions.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);S.exLog=S.exLog.filter(l=>!(l.d===today&&l.stage===S.stage));if(exDay)toast(`${mdLabel(today)} 운동을 기록했어요`);exDay=null;save();render('ex');
   const tip=postPain>5?'<p class="no">5점 초과로 기록했어요. 다음 번엔 강도를 낮추세요.</p>':p2?'<p class="ok">+2 여유! 다음 번엔 한 단계만 강하게 해 보세요.</p>':'';
   modal(`<h2>✅ 운동을 기록했어요</h2><p class="k">체크 표시는 비워 뒀어요. 언제든 바로 다시 측정하거나 운동을 시작할 수 있어요.</p>${tip}<button class="btn" data-go="meas">📏 다시 측정하기</button><button class="btn alt" data-go="ex">🔁 운동 한 번 더 하기</button><button class="btn ghost" data-go="report">📊 리포트 보기</button>`);return}
  case 'share':case 'share2':share();return;
