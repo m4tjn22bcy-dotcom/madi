@@ -249,7 +249,7 @@ const STAGES={
       ['sl-stand','🧍','외발서기 (무릎 살짝 굽혀) → 밸런스 쿠션 위','30초×3 → 30초×3','밸런스 쿠션','지지물 옆에서','균형','외발서기 균형 운동']],
   note:'스쿼트는 60°까지만 · 운동 다음 날 붓기가 늘면 그 주는 강도 유지.'},
  3:{name:'균형·기능 회복',ref:'약 4~8주',freq:'주 3회',desc:'한 다리 조절을 익히고, 계단 통증 없이 일상으로 돌아가요.',
-  tests:['pain','flex','girth','chair','balance','balanceOther'],
+  tests:['pain','flex','flexOther','girth','chair','balance','balanceOther'],opt:['flexOther'],
   ex:[['ball-3','🟠','마사지볼 ITB → 대퇴사두 스트레칭','1분 → 1분×3','마사지볼','—','이완','대퇴사두 스트레칭'],
       ['old','🏋️','한다리 데드리프트','10회×3 → 8회×3','없음','허리 굽히지 않기','근력','한다리 데드리프트'],
       ['cross-lunge','🚶','교차 전방 런지','10회×3 → 15회×5','없음','무릎이 안쪽으로 무너지지 않게','근력','교차 런지'],
@@ -301,7 +301,13 @@ const UP={
    ['걸을 때 통증 2점 이하',m.pain<=2],['목발 없이 정상 보행',m.gait===1],['외발서기 반대쪽의 80% 이상',bo>0&&m.balance>=bo*.8]];
   return {ok:rows.every(x=>x[1]),rows:rows.map(x=>[...x,'모두'])}}
 };
-const GRAD=[['운동 후 통증·붓기 없음','g1'],['일상생활(계단 포함)에서 통증 없음','g2']];
+const GRAD=[['운동 후 통증·붓기 없음','g1']];
+const gradRows=m=>{const other=m.flexOther??lastVal('flexOther'),bo=m.balanceOther,pm=pmax(m);
+ return [['모든 통증 1점 이하 (걷기·계단 포함)',pm!=null&&pm<=1],
+  [other!=null?`굽힘이 반대쪽(${other}°)과 5° 이내`:'굽힘 135° 이상 (반대쪽을 재면 반대쪽 기준으로 봐요)',other!=null?m.flex>=other-5:m.flex>=135],
+  ['붓기 없음 (둘레 차 1cm 이내)',m.girth!=null&&m.girth<=1],['30초 의자 일어서기 12회 이상',m.chair>=12],
+  ['한 발 서기 반대쪽의 90% 이상',bo>0&&m.balance>=bo*.9],['운동 후 통증·붓기 없음 (직접 체크)',!!m.g1]]};
+const legTxt=h=>noSurg()?h.replaceAll('수술하지 않은 다리','다치지 않은 다리').replaceAll('수술한 다리','다친 다리').replaceAll('수술한 쪽','다친 쪽').replaceAll('수술 쪽','다친 쪽'):h;
 
 /* 통증: 상황별 점수 + 느낌 + 부위 */
 const PAINS=[['pain','걸을 때'],['painFlex','굽힐 때'],['painExt','펼 때'],['painStair','계단'],['painRest','쉴 때·밤']];
@@ -349,7 +355,7 @@ const days=()=>{const t=new Date();return Math.floor((new Date(t.getFullYear(),t
 
 let cur='',tt,setupDraft={},chartKey='flex',postPain=null;
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2400)};
-const modal=h=>{$('#sheet').innerHTML=h;$('#modal').classList.add('on')};
+const modal=h=>{$('#sheet').innerHTML=legTxt(h);$('#modal').classList.add('on')};
 const closeModal=()=>$('#modal').classList.remove('on');
 /* Claude 화면은 confirm 팝업을 막아서, 같은 버튼을 5초 안에 한 번 더 누르면 실행 */
 const sure=(b,msg)=>{if(b.dataset.sure)return true;const o=b.textContent;b.dataset.sure='1';b.textContent=msg;setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=o}},5000);return false};
@@ -494,7 +500,7 @@ meas:()=>{const st=STAGES[S.stage],last=S.meas[S.meas.length-1],opt=st.opt||[];
   if(k==='sw')return seg(k,SWELL.map((n,i)=>[n,i]));
   if(k==='gait')return seg(k,[['예',1],['아니오',0]]);
   return `<div class="m"><div class="mh"><b>${t.name}${opt.includes(k)?' <small class="k">(선택)</small>':''}</b><small>${t.sub}</small></div><div class="unit"><input type="number" inputmode="decimal" id="${k}" min="0" max="${MAXV[k]}" step="${k==='girth'?'0.5':'1'}" placeholder="${last?.[k]??''}"><span>${t.unit}</span></div>${['flex','flexOther','ext'].includes(k)?`<div class="angb"><button class="mini" data-ang="${k}" data-am="tilt">📱 기울기로 재기</button><button class="mini" data-ang="${k}" data-am="photo">📷 사진으로 재기</button></div>`:''}${guide(k)}</div>`}).join('')}
- ${S.stage===3?`<div class="m"><div class="mh"><b>졸업 확인</b><small>해당하면 체크</small></div>${GRAD.map(([t,id])=>`<label class="chk"><input type="checkbox" id="${id}"><span>${t}</span></label>`).join('')}</div>`:''}
+ ${S.stage===3?`<div class="m"><div class="mh"><b>졸업 확인</b><small>해당하면 체크</small></div>${GRAD.map(([t,id])=>`<label class="chk"><input type="checkbox" id="${id}"><span>${t}</span></label>`).join('')}<p class="k" style="margin:6px 0 0">졸업은 이 체크와 함께 측정값을 봐요: 통증 모두 1점 이하, 굽힘이 반대쪽과 5° 이내, 붓기 없음, 의자 일어서기 12회 이상, 한 발 서기 반대쪽의 90% 이상.</p></div>`:''}
  <div class="m redbox"><div class="mh"><b class="no">위험 신호</b><small>지금 있는 것 모두</small></div>
  ${RED.map(([t,l])=>`<label class="chk"><input type="checkbox" class="rf" data-l="${l}"><span>${t}</span></label>`).join('')}
  <p class="k" style="margin:4px 0 0">통증이 7점 이상이거나 지난 측정보다 3점 이상 늘면 자동으로 위험 신호로 기록돼요.</p></div>
@@ -639,7 +645,7 @@ function commentary(ms=S.meas,base=null){const s=[],f=k=>firstOf(ms,k),l=k=>last
  return t}
 
 function render(id){if(!S.user&&!['setup','intro'].includes(id))id='setup';if(cur!==id&&id!=='setup')setupDraft={};if(id!=='talk'&&cur==='talk')talkEx='';cur=id;closeModal();stopSensor();
- $('#scr').innerHTML=V[id]();$('#scr').scrollTop=0;$('.app').classList.toggle('bare',id==='intro');
+ $('#scr').innerHTML=legTxt(V[id]());$('#scr').scrollTop=0;$('.app').classList.toggle('bare',id==='intro');
  $('#tabs').style.display=S.user?'':'none';$('#user').style.visibility=S.user?'visible':'hidden';
  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===id))}
 
@@ -667,9 +673,9 @@ function finishMeasure(){const st=STAGES[S.stage],opt=st.opt||[],m={d:dkey(),t:D
   else if(c.ok){S.pending={to:nx,d:dkey()};head=`🎯 ${nx}단계 기준을 통과했어요!`;body=`<p>${STAGES[nx].name} 단계를 시작할 수 있어요.</p>`}
   else head=`${S.stage}단계 유지 · ${nx}단계 기준 ${c.rows.filter(x=>x[1]).length}/${c.rows.length}`;
   body+=`<div class="c">${c.rows.map(x=>`<div class="row"><span>${x[0]} <small class="k">${x[2]}</small></span><span class="${x[1]?'ok':'no'}">${x[1]?'통과':'미달'}</span></div>`).join('')}</div>`}
- else if(!S.graduated){const ok=GRAD.every(([,id])=>m[id]);
+ else if(!S.graduated){const gr=gradRows(m),ok=gr.every(x=>x[1]);
   if(ok){S.pending={to:'grad',d:dkey()};head='🎓 졸업 기준을 통과했어요!';body='<p>졸업하면 운동 복귀 안내가 열려요. 달리기·점프는 병원 확인 후 시작하세요.</p>'}
-  else head='3단계 진행 중';body+=`<div class="c">${GRAD.map(([t,id])=>`<div class="row"><span>${t}</span><span class="${m[id]?'ok':'no'}">${m[id]?'통과':'미달'}</span></div>`).join('')}</div>`}
+  else head=`3단계 유지 · 졸업 기준 ${gr.filter(x=>x[1]).length}/${gr.length}`;body+=`<div class="c">${gr.map(x=>`<div class="row"><span>${x[0]}</span><span class="${x[1]?'ok':'no'}">${x[1]?'통과':'미달'}</span></div>`).join('')}</div>`}
  else head='기록했어요';
  save();render('ex');
  modal(`<h2>${head}</h2>${wasLocked?'<p class="ok">위험 신호가 없어 운동 잠금이 풀렸어요.</p>':''}${body}${S.pending&&S.stage>0?`<button class="btn" id="advance2">${S.pending.to==='grad'?'프로그램 졸업하기':`${S.pending.to}단계 시작하기`}</button><button class="btn ghost" id="mClose">지금 단계 계속하기</button>`:'<button class="btn" id="mClose">오늘 운동 보기</button>'}`)}
